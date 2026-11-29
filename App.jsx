@@ -592,7 +592,8 @@ function repartirCapitulos(episodes, settings, loading) {
   else if (arribaId || getYouTubeId(settings.liveStreamUrl)) arribaLabel = "Video destacado";
 
   const proximo = serie && typeof settings.featuredSeriesNext === "string" ? settings.featuredSeriesNext.trim() : "";
-  return { live, arriba, arribaId, arribaLabel, featured, semana, destacadas, serie, capitulos, proximo, items };
+  const estrella = Boolean(elegido);
+  return { live, arriba, arribaId, arribaLabel, featured, semana, estrella, destacadas, serie, capitulos, proximo, items };
 }
 
 function useYouTube() {
@@ -1132,7 +1133,7 @@ function PodcastSection({ data, portada, onPlay }) {
   const { loading } = data;
   // Qué va en el destacado y qué en la lista lo decide repartirCapitulos, para
   // que nada repita el capítulo que ya está arriba en el header.
-  const { featured, semana, destacadas, serie, capitulos, proximo, items, arribaId } = portada;
+  const { featured, semana, estrella, destacadas, serie, capitulos, proximo, items, arribaId } = portada;
   const [expanded, setExpanded] = useState(false);
   const [abiertas, setAbiertas] = useState(() => new Set()); // series de la lista desplegadas
   const alternarSerie = (nombre) => setAbiertas((antes) => {
@@ -1234,7 +1235,7 @@ function PodcastSection({ data, portada, onPlay }) {
               {serie
                 ? <SerieDestacada key={serie} serie={serie} capitulos={capitulos} inicialId={featured.id} evitarId={arribaId} proximo={proximo} onPlay={onPlay} />
                 : destacadas.length
-                  ? <EntrevistasDestacadas lista={destacadas} inicialId={featured.id} semanaId={semana ? featured.id : null} onPlay={onPlay} />
+                  ? <EntrevistasDestacadas lista={destacadas} inicialId={featured.id} semanaId={semana ? featured.id : null} fija={estrella} evitarId={arribaId} onPlay={onPlay} />
                   : <CapituloDestacado ep={featured} semana={semana} onPlay={onPlay} />}
             </div>
 
@@ -1340,9 +1341,16 @@ function CapituloDestacado({ ep, semana, onPlay }) {
 // diferencia de la serie, la de arriba no se repite en la fila. Parte en la
 // entrevista de la semana; tocar otra la sube y la que estaba arriba vuelve a
 // su lugar en la fila.
-function EntrevistasDestacadas({ lista, inicialId, semanaId, onPlay }) {
+// Sin ★ vigente (`fija`), la de arriba se sortea en cada visita entre las
+// destacadas, salvo la que ya suena en el header, para que quien vuelve vea
+// otra cara. El sorteo se guarda como número y no como id: así sobrevive a
+// que la lista del bundle se reemplace por la de /api/content.
+function EntrevistasDestacadas({ lista, inicialId, semanaId, fija, evitarId, onPlay }) {
   const [elegidoId, setElegidoId] = useState(null);
-  const elegido = lista.find((c) => c.id === elegidoId) || lista.find((c) => c.id === inicialId) || lista[0];
+  const [azar] = useState(() => Math.random());
+  const sorteables = lista.filter((c) => c.id !== evitarId);
+  const sorteada = !fija && sorteables.length ? sorteables[Math.floor(azar * sorteables.length)] : null;
+  const elegido = lista.find((c) => c.id === elegidoId) || sorteada || lista.find((c) => c.id === inicialId) || lista[0];
   const resto = lista.filter((c) => c.id !== elegido.id);
   const grandeRef = useRef(null);
   const elegir = (id) => {

@@ -329,6 +329,7 @@
     { id: "podcast",  label: "Podcast y reels", render: renderPodcast, wide: true },
     { id: "cuadritos", label: "La Región al Día",  render: renderCuadritos, wide: true },
     { id: "whatsappOptions", label: "WhatsApp", render: renderWhatsApp },
+    { id: "publicidad", label: "Publicidad", render: renderPublicidad },
   ];
   let currentTab = "settings";
 
@@ -1149,6 +1150,69 @@
       programs: "Bloques horarios. El programa actual se destaca según la hora del usuario.",
       regions: "Los 4 destinos de la sección regional. El detalle abre en un modal.",
     })[key] || "";
+  }
+
+  /* ───────── Publicidad (settings.publicidad) ───────── */
+  // Cada espacio de la portada tiene su interruptor y sus datos en
+  // settings.publicidad.<espacio>. Apagado, o encendido sin nombre de marca,
+  // el espacio no aparece: la portada queda igual que sin publicidad.
+  const AD_ESPACIOS = [
+    { grupo: "Auspicios de sección", sub: "Una firma chica junto al título de la sección. Es el espacio más discreto." },
+    { id: "podcast", titulo: "Podcast · «Presenta»", donde: "Junto al rótulo «Araucana Digital · Podcast».", campos: ["logo", "url"] },
+    { id: "albiverde", titulo: "Albiverde · «Auspicia»", donde: "Junto al rótulo de la sección de Deportes Temuco.", campos: ["logo", "url"] },
+    { id: "tiempo", titulo: "El tiempo · «con»", donde: "Bajo «El tiempo» en la cinta del clima. Solo texto; no se ve en celular.", campos: [] },
+    { grupo: "Reproductor", sub: "La barra fija de abajo, visible durante toda la visita. Un solo auspiciador." },
+    { id: "player", titulo: "Reproductor · «Al aire con»", donde: "Al lado del programa que suena; en celular, una cinta delgada sobre la barra.", campos: ["logo", "url"] },
+    { grupo: "Franjas entre secciones", sub: "Una banda a todo el ancho con frase y botón. Úsalas con medida: cortan el ritmo de la página." },
+    { id: "franjaPodcast", titulo: "Franja después del podcast", donde: "Entre el podcast y la sección Albiverde.", campos: ["logo", "frase", "cta", "url", "color"] },
+    { id: "franjaReels", titulo: "Franja después de los reels", donde: "Entre los reels y lo que sigue.", campos: ["logo", "frase", "cta", "url", "color"] },
+    { grupo: "Tarjeta entre los reels", sub: "Ocupa el tercer lugar de la fila de reels, rotulada «Publicidad»." },
+    { id: "reel", titulo: "Tarjeta en la fila de reels", donde: "Con imagen vertical propia (9:16) o, sin imagen, con el logo o nombre, la frase y el botón.", campos: ["imagen", "logo", "frase", "cta", "url", "color"] },
+  ];
+
+  function adCard(esp) {
+    if (!content.settings.publicidad || typeof content.settings.publicidad !== "object") content.settings.publicidad = {};
+    const pub = content.settings.publicidad;
+    if (!pub[esp.id] || typeof pub[esp.id] !== "object") pub[esp.id] = { on: false, nombre: "" };
+    const a = pub[esp.id];
+    const set = (k) => (v) => { a[k] = v; markDirty(); };
+    const on = a.on === true;
+    const falta = on && !(a.nombre || "").trim();
+    const checkbox = el("input", { type: "checkbox", oninput: (e) => { a.on = e.target.checked; markDirty(); renderBody(); } });
+    if (on) checkbox.setAttribute("checked", "");
+    const campos = {
+      logo: () => imageField("Logo (PNG o SVG de fondo transparente, para fondo oscuro)", a.logo, set("logo")),
+      imagen: () => imageField("Imagen vertical 9:16 (opcional; reemplaza al resto de la tarjeta)", a.imagen, set("imagen")),
+      frase: () => textField("Frase", a.frase, set("frase"), "text", "Una línea corta. Ej: Urgencia 24 horas en el centro de Temuco."),
+      cta: () => textField("Texto del botón", a.cta, set("cta"), "text", "Ej: Ver ofertas. Si lo dejas vacío dice «Conocer más»."),
+      url: () => textField("Enlace de la marca", a.url, set("url"), "url", "Con https://. Sin enlace, el espacio se muestra pero no lleva a ningún lado."),
+      color: () => textField("Color de fondo (opcional)", a.color, set("color"), "text", "En formato #10294d. Vacío usa el gris del sitio, que es lo más limpio."),
+    };
+    return el("div", { class: "item-card", style: "margin-bottom:12px" + (on ? ";border-color:var(--green-bright)" : "") },
+      el("div", { class: "item-card-head" },
+        el("div", { class: "item-card-title" }, esp.titulo),
+        el("label", { style: "display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;color:var(--bone)" },
+          checkbox, el("span", null, on ? "Encendido" : "Apagado")),
+      ),
+      el("p", { class: "field-hint", style: "margin:0 0 12px" }, esp.donde),
+      on ? textField("Nombre de la marca", a.nombre, (v) => { a.nombre = v; markDirty(); }, "text",
+        falta ? "Escribe el nombre: sin nombre el espacio no se muestra." : "Se usa como texto si no hay logo, y como descripción del logo.") : null,
+      ...(on ? esp.campos.map((c) => campos[c]()) : []),
+    );
+  }
+
+  function renderPublicidad() {
+    const h3 = "font-size:13px;color:var(--green-bright);text-transform:uppercase;letter-spacing:.08em;margin:26px 0 4px";
+    return el("div", { class: "panel active" },
+      el("h2", { class: "panel-title" }, "Publicidad en la portada"),
+      el("p", { class: "panel-sub" }, "Enciende solo los espacios vendidos. Los apagados no dejan huecos: la portada se ve igual que siempre. Los datos se conservan aunque apagues el espacio."),
+      el("p", { class: "field-hint" }, "Para mostrarle a un cliente cómo se vería, sin encender nada: ",
+        el("a", { href: "/?publicidad=demo", target: "_blank", style: "color:var(--green-bright)" }, "radioaraucana.cl/?publicidad=demo"),
+        " llena todos los espacios con marcas inventadas."),
+      ...AD_ESPACIOS.map((esp) => esp.grupo
+        ? el("div", null, el("h3", { style: h3 }, esp.grupo), el("p", { class: "field-hint", style: "margin:0 0 10px" }, esp.sub))
+        : adCard(esp)),
+    );
   }
 
   /* ───────── Item helpers ───────── */

@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, createContext, useContext } from "react";
-import { Menu, X, Play, Pause, Volume2, VolumeX, Share2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ArrowUpRight, MessageCircle } from "lucide-react";
+import { Menu, X, Play, Pause, Volume2, VolumeX, Share2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ArrowUpRight, MessageCircle, Car, HeartPulse } from "lucide-react";
 import Asistente from "./src/portada/Asistente.jsx";
 import defaultContent from "./src/content/site.json";
 // Los carruseles «En cuadritos» de octubre de 2026, con sus láminas en
@@ -389,6 +389,131 @@ const GlobalStyles = () => (
 
 /* ─── Helpers ─────────────────────────────────────────────────────────────── */
 const K = (style) => ({ fontFamily: "var(--font)", ...style });
+
+/* ─── Espacios publicitarios ────────────────────────────────────────────────
+   Cada espacio se enciende y se edita en /admin → Publicidad, y se guarda en
+   settings.publicidad.<espacio> = { on, nombre, logo, url, frase, cta, color,
+   imagen }. Apagado o sin nombre, el espacio no deja rastro en la página.
+   ?publicidad=demo llena todos los espacios con marcas inventadas, para
+   mostrarle a un cliente cómo se vería (también por letras: ?publicidad=ac). */
+const ADS = (() => {
+  if (typeof window === "undefined") return "";
+  const v = (new URLSearchParams(window.location.search).get("publicidad") || "").toLowerCase();
+  return v === "demo" ? "abcd" : v;
+})();
+const DEMO_AUTO = { nombre: "Automotora Lonquimay", Icono: Car, tinta: "#F2B33D", color: "#10294d", frase: "Camionetas 4×4 con bono de $2.000.000 hasta el 31 de diciembre.", cta: "Ver ofertas", demo: true };
+const DEMO_CLINICA = { nombre: "Clínica Los Notros", Icono: HeartPulse, tinta: "#FF8A7A", color: "", frase: "Urgencia 24 horas en el centro de Temuco.", cta: "Pedir hora", demo: true };
+const ESPACIOS = {
+  podcast: ["a", DEMO_AUTO],
+  albiverde: ["a", DEMO_CLINICA],
+  tiempo: ["a", DEMO_CLINICA],
+  player: ["c", DEMO_AUTO],
+  franjaPodcast: ["b", DEMO_CLINICA],
+  franjaReels: ["b", DEMO_AUTO],
+  reel: ["d", DEMO_AUTO],
+};
+const texto = (v) => (typeof v === "string" ? v.trim() : "");
+const urlSegura = (u) => (/^https?:\/\//i.test(texto(u)) ? texto(u) : "");
+const colorSeguro = (c) => (/^#[0-9a-f]{6}$/i.test(texto(c)) ? texto(c) : "");
+function useAviso(espacio) {
+  const { settings } = useSiteContent();
+  const [letra, demo] = ESPACIOS[espacio];
+  if (ADS.includes(letra)) return demo;
+  const a = settings?.publicidad?.[espacio];
+  if (!a || a.on !== true || !texto(a.nombre)) return null;
+  return { nombre: texto(a.nombre), logo: texto(a.logo), imagen: texto(a.imagen), url: urlSegura(a.url), frase: texto(a.frase), cta: texto(a.cta), color: colorSeguro(a.color) };
+}
+function EnlaceAviso({ aviso, children, ...props }) {
+  if (aviso.demo) return <a href="#" onClick={(e) => e.preventDefault()} {...props}>{children}</a>;
+  if (!aviso.url) return <span {...props}>{children}</span>;
+  return <a href={aviso.url} target="_blank" rel="sponsored noopener noreferrer" {...props}>{children}</a>;
+}
+function Marca({ aviso, size = 15 }) {
+  if (aviso.logo) return <img src={aviso.logo} alt={aviso.nombre} loading="lazy" decoding="async" style={{ height: Math.round(size * 1.7), width: "auto", maxWidth: size * 11, objectFit: "contain" }} />;
+  return (
+    <span style={K({ display: "inline-flex", alignItems: "center", gap: 7, fontWeight: 800, fontSize: size, letterSpacing: "-0.01em", color: "var(--cream)", whiteSpace: "nowrap" })}>
+      {aviso.Icono && <aviso.Icono size={size + 3} color={aviso.tinta} aria-hidden="true" />}{aviso.nombre}
+    </span>
+  );
+}
+function Presenta({ espacio, verbo = "Presenta" }) {
+  const aviso = useAviso(espacio);
+  if (!aviso) return null;
+  return (
+    <EnlaceAviso aviso={aviso} style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 14px 6px 12px", border: "1px solid var(--line-strong)", borderRadius: 999, textDecoration: "none" }}>
+      <span className="meta" style={{ fontSize: 11 }}>{verbo}</span><Marca aviso={aviso} size={14} />
+    </EnlaceAviso>
+  );
+}
+function FranjaPublicidad({ espacio }) {
+  const aviso = useAviso(espacio);
+  if (!aviso) return null;
+  const conBoton = aviso.demo || aviso.url;
+  return (
+    <aside aria-label="Publicidad" style={{ background: aviso.color || "var(--ink-3)", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
+      <div className="container" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "14px 28px", flexWrap: "wrap", paddingTop: 22, paddingBottom: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, minWidth: 0 }}>
+          <span className="meta" style={{ fontSize: 11 }}>Publicidad</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "6px 18px", flexWrap: "wrap" }}>
+            <Marca aviso={aviso} size={22} />
+            {aviso.frase && <span style={K({ fontSize: 15, color: "var(--cream-70)" })}>{aviso.frase}</span>}
+          </div>
+        </div>
+        {conBoton && <EnlaceAviso aviso={aviso} className="btn btn-ghost btn-sm">{aviso.cta || "Conocer más"} <ArrowUpRight size={15} aria-hidden="true" /></EnlaceAviso>}
+      </div>
+    </aside>
+  );
+}
+function ReelPublicidad({ espacio }) {
+  const aviso = useAviso(espacio);
+  if (!aviso) return null;
+  const rotulo = <span className="meta" style={{ fontSize: 11, color: "rgba(255,255,255,.78)" }}>Publicidad</span>;
+  if (aviso.imagen) {
+    return (
+      <EnlaceAviso aviso={aviso} className="reel-card" aria-label={`Publicidad: ${aviso.nombre}`} style={{ display: "block", borderColor: "var(--line-strong)" }}>
+        <img src={aviso.imagen} alt={aviso.nombre} width="405" height="720" loading="lazy" decoding="async" />
+        <div style={{ position: "absolute", top: 12, left: 12, padding: "4px 8px", borderRadius: 6, background: "rgba(10,14,11,.7)" }}>{rotulo}</div>
+      </EnlaceAviso>
+    );
+  }
+  return (
+    <EnlaceAviso aviso={aviso} className="reel-card" aria-label={`Publicidad: ${aviso.nombre}`}
+      style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 18, textDecoration: "none", background: aviso.color || "var(--ink-3)", borderColor: "var(--line-strong)" }}>
+      {rotulo}
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {aviso.logo
+          ? <Marca aviso={aviso} size={26} />
+          : <>
+            {aviso.Icono && <aviso.Icono size={34} color={aviso.tinta} aria-hidden="true" />}
+            <p style={K({ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.01em", color: "#fff" })}>{aviso.nombre}</p>
+          </>}
+        {aviso.frase && <p style={K({ fontSize: 13, lineHeight: 1.4, color: "rgba(255,255,255,.8)" })}>{aviso.frase}</p>}
+        {(aviso.demo || aviso.url) && <span style={K({ fontWeight: 700, fontSize: 13, color: "#fff", display: "flex", alignItems: "center", gap: 4 })}>{aviso.cta || "Conocer más"} <ArrowUpRight size={15} aria-hidden="true" /></span>}
+      </div>
+    </EnlaceAviso>
+  );
+}
+function AlAireCon({ movil = false }) {
+  const aviso = useAviso("player");
+  if (!aviso) return null;
+  if (movil) {
+    return (
+      <EnlaceAviso aviso={aviso} className="hide-sm-up" style={{ position: "absolute", left: 0, right: 0, bottom: "100%", height: 26, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, background: "rgba(17,19,17,.94)", borderTop: "1px solid var(--line)", textDecoration: "none" }}>
+        <span className="meta" style={{ fontSize: 10 }}>Al aire con</span><Marca aviso={aviso} size={12} />
+      </EnlaceAviso>
+    );
+  }
+  return (
+    <EnlaceAviso aviso={aviso} className="hide-sm-down" style={{ display: "flex", flexDirection: "column", gap: 3, borderLeft: "1px solid var(--line-strong)", paddingLeft: 14, marginLeft: 4, textDecoration: "none" }}>
+      <span className="meta" style={{ fontSize: 10 }}>Al aire con</span>
+      <Marca aviso={aviso} size={13} />
+    </EnlaceAviso>
+  );
+}
+function ConMarca({ espacio, porDefecto }) {
+  const aviso = useAviso(espacio);
+  return aviso ? <>con <strong style={{ fontWeight: 800 }}>{aviso.nombre}</strong></> : porDefecto;
+}
 
 const Waveform = ({ color = "#52B870", height = 24 }) => (
   <div aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 3, height }}>
@@ -1103,7 +1228,7 @@ function WeatherTicker() {
     <div className="marquee wx">
       <div className="wx-tag">
         <span className="wx-tag-title">El tiempo</span>
-        <span className="wx-tag-sub">La Araucanía, ahora</span>
+        <span className="wx-tag-sub"><ConMarca espacio="tiempo" porDefecto="La Araucanía, ahora" /></span>
       </div>
       <div className="wx-view" aria-live="off">
         <div className="marquee-track wx-track">
@@ -1115,11 +1240,11 @@ function WeatherTicker() {
 }
 
 /* ─── Podcast (Araucana Digital) ──────────────────────────────────────────── */
-function SectionHead({ id, kicker, title, lede, aside }) {
+function SectionHead({ id, kicker, title, lede, aside, sponsor }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", gap: 24, flexWrap: "wrap", marginBottom: "clamp(28px, 4vw, 44px)" }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 720 }}>
-        {kicker && <span className="kicker">{kicker}</span>}
+        {kicker && <div style={{ display: "flex", alignItems: "center", gap: "10px 16px", flexWrap: "wrap" }}><span className="kicker">{kicker}</span>{sponsor}</div>}
         <h2 id={id} className="h2">{title}</h2>
         {lede && <p className="lede">{lede}</p>}
       </div>
@@ -1212,6 +1337,7 @@ function PodcastSection({ data, portada, onPlay }) {
         <SectionHead
           id="podcast-title"
           kicker="Araucana Digital · Podcast"
+          sponsor={<Presenta espacio="podcast" />}
           title="Las conversaciones de La Araucanía, en video."
           lede="Entrevistas completas con autoridades, deportistas, artistas y emprendedores de la región. Capítulos nuevos cada semana."
           aside={<>
@@ -1602,6 +1728,7 @@ function ClubCancha({ capitulos, portada, onPlay, playing, toggle }) {
         <SectionHead
           id="club-title"
           kicker="Albiverde"
+          sponsor={<Presenta espacio="albiverde" verbo="Auspicia" />}
           title={<>Acá el Pije juega de local. <span style={{ color: "rgba(246,243,238,.62)" }}>En las radios históricas de La Araucanía.</span></>}
           lede="Del camarín al estudio: jugadores, técnicos y canteranos de Deportes Temuco cuentan su historia con calma y en confianza, como se conversa en casa."
         />
@@ -1888,7 +2015,7 @@ function ReelsSection({ data, onPlay }) {
         <div ref={rowRef} className="reel-row" role="list" aria-label="Reels recientes">
           {loading
             ? [0, 1, 2, 3, 4].map((i) => <div key={i} className="skeleton" style={{ flex: "0 0 auto", width: "clamp(190px, 22vw, 250px)", aspectRatio: "9/16", borderRadius: 16 }} />)
-            : shorts.map((s) => (
+            : shorts.map((s, i) => (
               <div key={s.id} role="listitem" style={{ display: "contents" }}>
                 <button className="reel-card" onClick={() => onPlay(s, true)} aria-label={`Reproducir reel: ${cleanTitle(s.title)}`}>
                   <img src={s.thumb} alt="" width="405" height="720" loading="lazy" decoding="async"
@@ -1899,6 +2026,7 @@ function ReelsSection({ data, onPlay }) {
                     <p style={K({ fontWeight: 700, fontSize: 14, lineHeight: 1.3, color: "#fff", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" })}>{cleanTitle(s.title)}</p>
                   </div>
                 </button>
+                {i === Math.min(1, shorts.length - 1) && <ReelPublicidad espacio="reel" />}
               </div>
             ))}
           {/* Cierra la fila: cuando se acabaron los reels es el momento de más
@@ -2408,6 +2536,7 @@ function FloatingPlayer({ station, play, onAsistente, asistenteAbierto }) {
 
   return (
     <div role="region" aria-label="Reproductor de radio en vivo" style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 9999, background: "rgba(17,19,17,.9)", backdropFilter: "blur(14px)", WebkitBackdropFilter: "blur(14px)", borderTop: "1px solid var(--line-strong)", height: 72, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 16px", gap: 10 }}>
+      <AlAireCon movil />
       <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
         <div style={{ width: 44, height: 44, borderRadius: 10, background: playing ? "rgba(82,184,112,.15)" : "rgba(246,243,238,.06)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, padding: 6 }}>
           {isFrontera ? <img src="/frontera-logo-white.svg" alt="" width="32" height="32" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <LogoSVG height={26} color="#F6F3EE" />}
@@ -2420,6 +2549,7 @@ function FloatingPlayer({ station, play, onAsistente, asistenteAbierto }) {
             {playing ? "Al aire" : "En pausa"}{!isFrontera && programa ? " · 95.9 FM" : ""}
           </p>
         </div>
+        <AlAireCon />
       </div>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -2509,10 +2639,12 @@ function AppInner() {
         <Hero playing={araucanaPlaying} toggle={toggleAraucana} latest={yt.episodes[0]} portada={portada} />
         <WeatherTicker />
         <PodcastSection data={yt} portada={portada} onPlay={openVideo} />
+        <FranjaPublicidad espacio="franjaPodcast" />
         <ClubSection data={yt} portada={portada} onPlay={openVideo} playing={araucanaPlaying} toggle={toggleAraucana} />
         <CuadritosSection />
         <ProgramSchedule playing={araucanaPlaying} toggle={toggleAraucana} data={yt} onPlay={openVideo} />
         <ReelsSection data={yt} onPlay={openVideo} />
+        <FranjaPublicidad espacio="franjaReels" />
         <NewsGrid />
         <SocialSection />
         <RegionalStories />

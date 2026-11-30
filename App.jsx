@@ -26,7 +26,7 @@ const SvgFacebook = ({ size = 18 }) => <svg width={size} height={size} viewBox="
 const SOC_LINKS = [
   { key: "youtube",   label: "YouTube",   handle: "@araucanafm",    cta: "Suscribirse", href: "https://www.youtube.com/@araucanafm?sub_confirmation=1", Icon: SvgYoutube,   what: "Podcast, entrevistas completas y shorts" },
   { key: "instagram", label: "Instagram", handle: "@araucanaradio", cta: "Seguir",      href: "https://www.instagram.com/araucanaradio", Icon: SvgInstagram, what: "Reels, fotos del estudio y avisos del día" },
-  { key: "facebook",  label: "Facebook",  handle: "Radio Araucana", cta: "Seguir",      href: "https://www.facebook.com/share/1aK6itN6zP/?mibextid=wwXIfr", Icon: SvgFacebook, what: "Noticias regionales y transmisiones" },
+  { key: "facebook",  label: "Facebook",  handle: "Radio Araucana", cta: "Seguir",      href: "https://www.facebook.com/radioaraucana", Icon: SvgFacebook, what: "Noticias regionales y transmisiones" },
 ];
 const YT_CHANNEL = "https://www.youtube.com/@araucanafm";
 const IG_PROFILE = "https://www.instagram.com/araucanaradio";
@@ -1066,12 +1066,12 @@ function Hero({ playing, toggle, latest, portada }) {
             </div>
 
             <h1 id="hero-title" className="fiu-1" style={K({ fontWeight: 800, fontSize: "clamp(40px, 6.2vw, 84px)", lineHeight: 0.98, letterSpacing: "-0.035em", color: "var(--cream)" })}>
-              La radio de Temuco,<br />
+              La primera FM de Temuco,<br />
               <span style={{ color: "var(--green)" }}>en vivo</span> y <span style={{ color: "var(--lime)" }}>en video.</span>
             </h1>
 
             <p className="fiu-1 lede">
-              Radio Araucana 95.9 FM es la radio en Temuco que informa a La Araucanía desde 1960. Hoy también hace podcast, entrevistas y reels: escúchanos en el dial o síguenos en YouTube, Instagram y Facebook.
+              Radio Araucana 95.9 FM es la radio de Temuco que cuenta lo que pasa en La Araucanía. Con Araucana Digital también la puedes ver: entrevistas, podcast y reels en YouTube, Instagram y Facebook.
             </p>
 
             <div className="fiu-3" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>

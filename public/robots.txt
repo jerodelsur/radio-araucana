@@ -27,6 +27,12 @@ Allow: /
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
 User-agent: Claude-Web
 Allow: /
 
@@ -63,12 +69,25 @@ Allow: /
 User-agent: Meta-ExternalAgent
 Allow: /
 
+User-agent: Google-CloudVertexBot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
 # ─── Reglas globales ─────────────────────────────────────────────────────
 User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /admin.html
 Disallow: /api/admin
+Disallow: /frontera/extractos/admin
+Disallow: /frontera/extractos/orden
 
 # ─── Sitemap ─────────────────────────────────────────────────────────────
 Sitemap: https://radioaraucana.cl/sitemap.xml
+
+# Resumen para modelos de lenguaje: https://radioaraucana.cl/llms.txt

@@ -27,7 +27,7 @@ const SvgFacebook = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="
 const SOC_LINKS = [
   { label: "Instagram", href: "https://www.instagram.com/araucanaradio", Icon: SvgInstagram },
   { label: "YouTube",   href: "https://www.youtube.com/@araucanafm",      Icon: SvgYoutube  },
-  { label: "Facebook",  href: "https://www.facebook.com/share/1aK6itN6zP/?mibextid=wwXIfr", Icon: SvgFacebook },
+  { label: "Facebook",  href: "https://www.facebook.com/radioaraucana", Icon: SvgFacebook },
 ];
 
 /* ─── Global Styles ───────────────────────────────────────────────────────── */

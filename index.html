@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <!-- ─── SEO base ──────────────────────────────────────────────────────── -->
-    <title>Radio Araucana 95.9 FM — Radio en Temuco en vivo, podcast y reels | La voz de La Araucanía</title>
-    <meta name="description" content="Radio en Temuco: escucha Radio Araucana 95.9 FM en vivo, la primera FM de Chile, desde 1960. Podcast Araucana Digital, entrevistas en video, reels, noticias y deporte de La Araucanía, online 24/7." />
+    <title>Radio en Temuco en vivo — Radio Araucana 95.9 FM, la primera FM</title>
+    <meta name="description" content="Radio en Temuco: escucha Radio Araucana 95.9 FM en vivo, la primera FM de Temuco y de Chile, desde 1960. Noticias, deporte, entrevistas en video y podcast de La Araucanía, online 24/7." />
     <link rel="canonical" href="https://radioaraucana.cl/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#191919" />
@@ -23,8 +23,8 @@
     <meta property="og:site_name" content="Radio Araucana FM 95.9" />
     <meta property="og:locale" content="es_CL" />
     <meta property="og:url" content="https://radioaraucana.cl/" />
-    <meta property="og:title" content="Radio Araucana 95.9 FM — Radio en Temuco, en vivo y en video" />
-    <meta property="og:description" content="La radio de Temuco, en vivo y en video. Desde 1960 en el 95.9 FM; hoy también podcast, entrevistas y reels sobre La Araucanía." />
+    <meta property="og:title" content="Radio Araucana 95.9 FM — La primera FM de Temuco, en vivo y en video" />
+    <meta property="og:description" content="La radio de Temuco desde 1960 en el 95.9 FM. Hoy también entrevistas, podcast y reels sobre La Araucanía." />
     <meta property="og:image" content="https://radioaraucana.cl/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -32,8 +32,8 @@
 
     <!-- ─── Twitter Card ──────────────────────────────────────────────────── -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Radio Araucana 95.9 FM — Radio en Temuco en vivo" />
-    <meta name="twitter:description" content="La radio histórica de Temuco y La Araucanía. En vivo 24/7 desde 1960." />
+    <meta name="twitter:title" content="Radio Araucana 95.9 FM — La primera FM de Temuco" />
+    <meta name="twitter:description" content="La radio de Temuco y La Araucanía, en vivo 24/7 desde 1960." />
     <meta name="twitter:image" content="https://radioaraucana.cl/og-image.png" />
 
     <!-- ─── Iconos / PWA ──────────────────────────────────────────────────── -->
@@ -89,7 +89,7 @@
       }],
       "sameAs": [
         "https://www.instagram.com/araucanaradio",
-        "https://www.facebook.com/share/1aK6itN6zP/?mibextid=wwXIfr",
+        "https://www.facebook.com/radioaraucana",
         "https://www.youtube.com/@araucanafm"
       ]
     }
@@ -118,8 +118,28 @@
       "name": "Radio Araucana",
       "alternateName": ["Araucana FM 95.9", "Radio Araucana Temuco", "Araucana Temuco", "Radio Araucana 95.9 FM Temuco", "Radio Temuco 95.9", "XQD 1", "XQD-1"],
       "url": "https://radioaraucana.cl/",
-      "logo": "https://radioaraucana.cl/favicon.svg",
-      "description": "Primera radio de Frecuencia Modulada en Chile y la segunda en toda Latinoamérica. Fundada el 1 de enero de 1960 en Temuco como XQD 1.",
+      "logo": "https://radioaraucana.cl/araucana-logo.png",
+      "image": "https://radioaraucana.cl/og-image.png",
+      "slogan": "La primera FM de Temuco",
+      "description": "Radio en Temuco: la primera FM de Temuco y de Chile, y la segunda de Latinoamérica. Fundada el 1 de enero de 1960 en Temuco como XQD 1; transmite en el 95.9 FM y en vivo 24/7 en radioaraucana.cl.",
+      "telephone": "+56 9 9287 2087",
+      "email": "contacto@araucanayfrontera.cl",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Caupolicán 110, Of. 2003, Edificio Torre Caupolicán",
+        "addressLocality": "Temuco",
+        "addressRegion": "La Araucanía",
+        "postalCode": "4780000",
+        "addressCountry": "CL"
+      },
+      "geo": { "@type": "GeoCoordinates", "latitude": -38.7396, "longitude": -72.5984 },
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+        "opens": "09:00",
+        "closes": "18:00"
+      },
+      "knowsAbout": ["Noticias de Temuco", "La Araucanía", "Deportes Temuco", "Entrevistas", "Podcast", "Música"],
       "broadcastFrequency": {
         "@type": "BroadcastFrequencySpecification",
         "broadcastFrequencyValue": 95.9,
@@ -128,11 +148,15 @@
       "broadcastDisplayName": "Radio Araucana 95.9 FM",
       "broadcastTimezone": "America/Santiago",
       "foundingDate": "1960-01-01",
-      "areaServed": {
-        "@type": "AdministrativeArea",
-        "name": "Región de La Araucanía",
-        "containedInPlace": { "@type": "Country", "name": "Chile" }
-      },
+      "areaServed": [
+        { "@type": "City", "name": "Temuco" },
+        { "@type": "City", "name": "Padre Las Casas" },
+        {
+          "@type": "AdministrativeArea",
+          "name": "Región de La Araucanía",
+          "containedInPlace": { "@type": "Country", "name": "Chile" }
+        }
+      ],
       "location": {
         "@type": "Place",
         "name": "Temuco, La Araucanía, Chile",
@@ -141,7 +165,7 @@
       "parentOrganization": { "@id": "https://radioaraucana.cl/#organization" },
       "sameAs": [
         "https://www.instagram.com/araucanaradio",
-        "https://www.facebook.com/share/1aK6itN6zP/?mibextid=wwXIfr",
+        "https://www.facebook.com/radioaraucana",
         "https://www.youtube.com/@araucanafm"
       ]
     }
@@ -229,6 +253,41 @@
       "sameAs": ["https://www.youtube.com/@araucanafm"]
     }
     </script>
+    <!-- ─── JSON-LD: FAQPage (respuestas citables para buscadores e IA) ───── -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "@id": "https://radioaraucana.cl/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "¿Cuál es la primera radio FM de Temuco?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Radio Araucana 95.9 FM. Salió al aire el 1 de enero de 1960 en Temuco como XQD 1 y fue la primera radio de Frecuencia Modulada de Temuco y de Chile, y la segunda de Latinoamérica." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Qué radio escuchar en Temuco en vivo?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Radio Araucana se escucha en el 95.9 FM en Temuco, Padre Las Casas y el centro de La Araucanía, y en vivo 24/7 por internet en radioaraucana.cl, sin instalar aplicaciones. Su programación mezcla noticias locales, deporte regional —incluido el programa oficial de Deportes Temuco—, entrevistas y música." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿En qué frecuencia se escucha Radio Araucana?",
+          "acceptedAnswer": { "@type": "Answer", "text": "En el 95.9 FM en Temuco y la Región de La Araucanía. También se transmite en vivo por internet en radioaraucana.cl." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Cómo escuchar Radio Araucana online desde el extranjero?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Abre radioaraucana.cl desde cualquier país y presiona «Escuchar en vivo». El stream funciona sin restricciones geográficas en computadores, teléfonos y tablets." }
+        },
+        {
+          "@type": "Question",
+          "name": "¿Dónde están los estudios de Radio Araucana?",
+          "acceptedAnswer": { "@type": "Answer", "text": "En el Edificio Torre Caupolicán, Caupolicán 110, oficina 2003, en el centro de Temuco, Región de La Araucanía, Chile." }
+        }
+      ]
+    }
+    </script>
   </head>
   <body>
     <!-- ─── Stub SEO oculto ────────────────────────────────────────────────
@@ -241,8 +300,8 @@
     ──────────────────────────────────────────────────────────────────────── -->
     <div id="seo-content" aria-hidden="true" style="display:none">
       <header>
-        <h1>Radio Araucana 95.9 FM — La radio de Temuco, en vivo y en video, desde 1960</h1>
-        <p><strong>Radio en Temuco, Región de La Araucanía, Chile.</strong> Sintoniza el <strong>95.9 FM</strong> en Temuco o escucha online en <a href="https://radioaraucana.cl/stream">radioaraucana.cl/stream</a>. Una de las radios más escuchadas de Temuco y La Araucanía.</p>
+        <h1>Radio Araucana 95.9 FM — La primera FM de Temuco, en vivo y en video, desde 1960</h1>
+        <p><strong>Radio en Temuco, Región de La Araucanía, Chile: la primera FM de Temuco.</strong> Sintoniza el <strong>95.9 FM</strong> en Temuco o escucha online en <a href="https://radioaraucana.cl/stream">radioaraucana.cl/stream</a>. Una de las radios más escuchadas de Temuco y La Araucanía.</p>
       </header>
 
       <section>
@@ -338,6 +397,12 @@
 
       <section>
         <h2>Preguntas frecuentes</h2>
+        <h3>¿Cuál es la primera radio FM de Temuco?</h3>
+        <p>Radio Araucana 95.9 FM. Salió al aire el 1 de enero de 1960 en Temuco como XQD 1 y fue la primera radio de Frecuencia Modulada de Temuco y de Chile, y la segunda de Latinoamérica.</p>
+
+        <h3>¿Qué radio escuchar en Temuco en vivo?</h3>
+        <p>Radio Araucana se escucha en el <strong>95.9 FM</strong> en Temuco, Padre Las Casas y el centro de La Araucanía, y en vivo 24/7 en <a href="https://radioaraucana.cl/">radioaraucana.cl</a>. Su programación mezcla noticias locales, deporte regional —incluido el programa oficial de Deportes Temuco—, entrevistas y música.</p>
+
         <h3>¿En qué frecuencia se escucha Radio Araucana?</h3>
         <p>Radio Araucana se escucha en el dial <strong>95.9 FM</strong> en Temuco y la Región de La Araucanía. También se transmite en vivo por internet desde <a href="https://radioaraucana.cl/">radioaraucana.cl</a>.</p>
 
@@ -364,7 +429,7 @@
           <li><a href="https://radioaraucana.cl/stream">Stream Radio Araucana 95.9 FM</a></li>
           <li><a href="https://radioaraucana.cl/stream-frontera">Stream Radio La Frontera 1110 AM</a></li>
           <li><a href="https://www.instagram.com/araucanaradio" rel="me">Instagram</a></li>
-          <li><a href="https://www.facebook.com/share/1aK6itN6zP/?mibextid=wwXIfr" rel="me">Facebook</a></li>
+          <li><a href="https://www.facebook.com/radioaraucana" rel="me">Facebook</a></li>
           <li><a href="https://www.youtube.com/@araucanafm" rel="me">YouTube</a></li>
         </ul>
       </nav>

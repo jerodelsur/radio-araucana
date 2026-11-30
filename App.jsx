@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, createContext, useContext } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback, useSyncExternalStore, createContext, useContext } from "react";
 import { Menu, X, Play, Pause, Volume2, VolumeX, Share2, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, ArrowUpRight, MessageCircle, Car, HeartPulse } from "lucide-react";
 import Asistente from "./src/portada/Asistente.jsx";
 import defaultContent from "./src/content/site.json";
@@ -349,6 +349,15 @@ const GlobalStyles = () => (
     .hito { display: grid; grid-template-columns: clamp(84px, 9vw, 120px) 1fr; gap: 18px; align-items: baseline; padding: 22px 0; border-top: 1px solid var(--line-strong); }
     .hito:last-child { border-bottom: 1px solid var(--line-strong); }
     @media (max-width: 480px) { .hito { grid-template-columns: 1fr; gap: 6px; } }
+    .faq-item { border-top: 1px solid var(--line-strong); }
+    .faq-item:last-child { border-bottom: 1px solid var(--line-strong); }
+    .faq-item summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 0; min-height: 44px; font-weight: 700; font-size: clamp(16px, 1.4vw, 18px); line-height: 1.35; color: var(--cream); }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary:hover { color: var(--lime); }
+    .faq-item summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+    .faq-item summary svg { flex: 0 0 auto; transition: transform .25s var(--ease); }
+    .faq-item[open] summary svg { transform: rotate(180deg); }
+    .faq-item p { padding: 0 0 20px; font-size: clamp(15px, 1.3vw, 17px); line-height: 1.6; color: var(--cream-70); max-width: 62ch; }
 
     .region-card { position: relative; display: block; border-radius: 16px; overflow: hidden; min-height: 320px; cursor: pointer; border: 1px solid var(--line); padding: 0; text-align: left; color: inherit; width: 100%; background: #0e1a12; }
     .region-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease), filter .5s var(--ease); }
@@ -417,8 +426,9 @@ const urlSegura = (u) => (/^https?:\/\//i.test(texto(u)) ? texto(u) : "");
 const colorSeguro = (c) => (/^#[0-9a-f]{6}$/i.test(texto(c)) ? texto(c) : "");
 function useAviso(espacio) {
   const { settings } = useSiteContent();
+  const hidratado = useHidratado();
   const [letra, demo] = ESPACIOS[espacio];
-  if (ADS.includes(letra)) return demo;
+  if (hidratado && ADS.includes(letra)) return demo;
   const a = settings?.publicidad?.[espacio];
   if (!a || a.on !== true || !texto(a.nombre)) return null;
   return { nombre: texto(a.nombre), logo: texto(a.logo), imagen: texto(a.imagen), url: urlSegura(a.url), frase: texto(a.frase), cta: texto(a.cta), color: colorSeguro(a.color) };
@@ -565,6 +575,16 @@ function getYouTubeId(url) {
   return m ? m[1] : null;
 }
 
+// La portada se prerenderiza en el build (scripts/prerender.mjs) y el navegador
+// la hidrata. Todo lo que depende de la hora, la fecha o la URL de quien visita
+// tiene que pintar lo mismo que el HTML del build en el primer render; con esto
+// se calcula recién después de hidratar (en el servidor y durante la hidratación
+// vale false, y React re-renderiza con true apenas termina).
+const sinSuscripcion = () => () => {};
+function useHidratado() {
+  return useSyncExternalStore(sinSuscripcion, () => true, () => false);
+}
+
 // Contador que avanza cada minuto: sirve para recalcular el programa al aire
 // sin llamar setState dentro del cuerpo del efecto.
 function useMinuteTick() {
@@ -659,7 +679,7 @@ const SERIE_CLUB = "Deportes Temuco";
 //   muestra la serie completa; si no y hay dos o más destacadas, se muestran
 //   todas en una fila, como una serie, con la de la semana en grande.
 // - La lista: todo lo demás, con cada otra serie reducida a una sola fila.
-function repartirCapitulos(episodes, settings, loading) {
+function repartirCapitulos(episodes, settings, loading, hoy) {
   const buscar = (url) => {
     const id = getYouTubeId(url);
     return id ? episodes.find((e) => e.id === id) || null : null;
@@ -671,7 +691,7 @@ function repartirCapitulos(episodes, settings, loading) {
   const arriba = live ? null : fijadoId ? buscar(settings.offlineVideo) : loading ? null : episodes[0] || null;
   const arribaId = live ? null : fijadoId || arriba?.id || null;
 
-  const vencido = Boolean(settings.featuredUntil) && hoyChile() > settings.featuredUntil;
+  const vencido = Boolean(settings.featuredUntil) && Boolean(hoy) && hoy > settings.featuredUntil;
   const marcado = vencido ? null : buscar(settings.featuredEpisode);
   const elegido = marcado && marcado.id !== arribaId ? marcado : null;
   // Las destacadas de la serie del club se lucen en su propia sección
@@ -712,7 +732,7 @@ function repartirCapitulos(episodes, settings, loading) {
 
   let arribaLabel = "Señal 95.9 FM";
   if (live) arribaLabel = "En vivo ahora";
-  else if (arriba?.added && arriba.added === hoyChile()) arribaLabel = "Estreno de hoy";
+  else if (arriba?.added && arriba.added === hoy) arribaLabel = "Estreno de hoy";
   else if (arriba && !fijadoId) arribaLabel = "Último capítulo";
   else if (arribaId || getYouTubeId(settings.liveStreamUrl)) arribaLabel = "Video destacado";
 
@@ -1043,9 +1063,10 @@ function Header({ playing, toggle }) {
 function Hero({ playing, toggle, latest, portada }) {
   const { programs: PROGRAMS } = useSiteContent();
   useMinuteTick(); // re-render cada minuto para actualizar el programa al aire
-  const progIdx = getCurrentProgram(PROGRAMS);
+  const hidratado = useHidratado();
+  const progIdx = hidratado ? getCurrentProgram(PROGRAMS) : -1;
   const currentProg = progIdx >= 0 ? PROGRAMS[progIdx] : null;
-  const sigue = getNextProgram(PROGRAMS);
+  const sigue = hidratado ? getNextProgram(PROGRAMS) : null;
 
   return (
     <section id="inicio" aria-labelledby="hero-title" style={{ position: "relative", overflow: "hidden", background: "var(--ink)", padding: "clamp(44px, 7vw, 96px) 0 clamp(40px, 6vw, 72px)" }}>
@@ -2138,8 +2159,9 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
   const ref = useReveal();
   const { programs: PROGRAMS } = useSiteContent();
   useMinuteTick(); // re-render cada minuto para actualizar el programa al aire
-  const activeIdx = getCurrentProgram(PROGRAMS);
-  const sigue = getNextProgram(PROGRAMS);
+  const hidratado = useHidratado();
+  const activeIdx = hidratado ? getCurrentProgram(PROGRAMS) : -1;
+  const sigue = hidratado ? getNextProgram(PROGRAMS) : null;
   // Con al menos un retrato, todas las filas reservan el círculo (las que no
   // tienen foto muestran iniciales) para que los nombres queden alineados.
   const conFotos = PROGRAMS.some((p) => fotoDe(p));
@@ -2384,6 +2406,17 @@ function FronteraSection({ playing, toggle }) {
 }
 
 /* ─── Sobre la radio (SEO: "radio en Temuco") ─────────────────────────────── */
+// Las mismas preguntas y respuestas del FAQPage (JSON-LD en index.html): Google
+// pide que el texto del schema esté a la vista en la página. Si se cambia una,
+// hay que cambiarla en los dos lados.
+const FAQ_PORTADA = [
+  { q: "¿Cuál es la primera radio FM de Temuco?", a: "Radio Araucana 95.9 FM. Salió al aire el 1 de enero de 1960 en Temuco como XQD 1 y fue la primera radio de Frecuencia Modulada de Temuco y de Chile, y la segunda de Latinoamérica." },
+  { q: "¿Qué radio escuchar en Temuco en vivo?", a: "Radio Araucana se escucha en el 95.9 FM en Temuco, Padre Las Casas y el centro de La Araucanía, y en vivo 24/7 por internet en radioaraucana.cl, sin instalar aplicaciones. Su programación mezcla noticias locales, deporte regional —incluido el programa oficial de Deportes Temuco—, entrevistas y música." },
+  { q: "¿En qué frecuencia se escucha Radio Araucana?", a: "En el 95.9 FM en Temuco y la Región de La Araucanía. También se transmite en vivo por internet en radioaraucana.cl." },
+  { q: "¿Cómo escuchar Radio Araucana online desde el extranjero?", a: "Abre radioaraucana.cl desde cualquier país y presiona «Escuchar en vivo». El stream funciona sin restricciones geográficas en computadores, teléfonos y tablets." },
+  { q: "¿Dónde están los estudios de Radio Araucana?", a: "En el Edificio Torre Caupolicán, Caupolicán 110, oficina 2003, en el centro de Temuco, Región de La Araucanía, Chile." },
+];
+
 function AboutSection() {
   const ref = useReveal();
   // La historia va como tres hitos reglados (el mismo texto de siempre, que
@@ -2414,6 +2447,19 @@ function AboutSection() {
               </div>
             ))}
           </dl>
+        </div>
+        <div id="faq" className="grid grid-cols-1 lg:grid-cols-12 gap-10" style={{ marginTop: "clamp(48px, 6vw, 80px)" }}>
+          <div className="lg:col-span-5">
+            <h2 id="faq-title" style={K({ fontWeight: 800, fontSize: "clamp(22px, 2.4vw, 30px)", lineHeight: 1.1, letterSpacing: "-0.02em", color: "var(--cream)" })}>Preguntas frecuentes</h2>
+          </div>
+          <div className="lg:col-span-7">
+            {FAQ_PORTADA.map((f) => (
+              <details key={f.q} className="faq-item">
+                <summary>{f.q}<ChevronDown size={20} aria-hidden="true" /></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -2498,15 +2544,16 @@ const WA_PUBLICIDAD = "Hola, me gustaría cotizar una pauta publicitaria en Radi
 function AsistentePortada({ open, setOpen, station, play }) {
   const { settings, programs, whatsappOptions } = useSiteContent();
   useMinuteTick();
+  const hidratado = useHidratado();
   const lista = Array.isArray(programs) ? programs : [];
-  const idx = getCurrentProgram(lista);
+  const idx = hidratado ? getCurrentProgram(lista) : -1;
   // El mensaje de WhatsApp es el de la opción de publicidad de /admin.
   const msg = (whatsappOptions || []).find((o) => /publicidad/i.test(o?.label || ""))?.msg || WA_PUBLICIDAD;
   const ctx = {
     settings,
     programs: lista,
     ahora: idx >= 0 ? lista[idx] : null,
-    sigue: getNextProgram(lista),
+    sigue: hidratado ? getNextProgram(lista) : null,
     station,
     play,
     waUrl: `https://wa.me/${settings.whatsappNumber}?text=${encodeURIComponent(msg)}`,
@@ -2520,7 +2567,8 @@ function FloatingPlayer({ station, play, onAsistente, asistenteAbierto }) {
   const [muted, setMuted] = useState(false);
   const { programs: PROGRAMS } = useSiteContent();
   useMinuteTick();
-  const progIdx = getCurrentProgram(PROGRAMS);
+  const hidratado = useHidratado();
+  const progIdx = hidratado ? getCurrentProgram(PROGRAMS) : -1;
   const programa = progIdx >= 0 ? PROGRAMS[progIdx].name : "";
   const playing = station !== null;
   const isFrontera = station === "frontera";
@@ -2583,7 +2631,9 @@ function AppInner() {
   const [asistente, setAsistente] = useState(false);
   const audioRef = useRef(null);
   const yt = useYouTube();
-  const portada = useMemo(() => repartirCapitulos(yt.episodes, settings, yt.loading), [yt.episodes, settings, yt.loading]);
+  const hidratado = useHidratado();
+  const hoy = hidratado ? hoyChile() : "";
+  const portada = useMemo(() => repartirCapitulos(yt.episodes, settings, yt.loading, hoy), [yt.episodes, settings, yt.loading, hoy]);
 
   // Links con ancla (radioaraucana.cl/#albiverde): el navegador salta antes de
   // que React pinte las secciones, así que se salta acá cuando ya llegó el

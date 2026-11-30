@@ -203,7 +203,7 @@ const devApiStub = () => ({
   },
 })
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   // Cargar TODAS las env vars de .env / .env.local (no solo VITE_*) y volcarlas
   // en process.env. Esto permite que los handlers serverless ejecutados por el
   // dev middleware vean SUPABASE_URL y SUPABASE_SECRET_KEY.
@@ -214,7 +214,12 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), devRewrites(), devApiStub()],
     server: { port: Number(process.env.PORT) || 5173 },
-    build: {
+    // El build SSR (src/entry-server.jsx, para el prerender de la portada) usa
+    // su propia entrada; las páginas HTML son sólo del build del navegador.
+    // Las dependencias van dentro del bundle SSR: algunas (@vercel/analytics)
+    // exportan subrutas que Node no resuelve sin Vite.
+    ...(isSsrBuild && { ssr: { noExternal: true } }),
+    build: isSsrBuild ? {} : {
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),

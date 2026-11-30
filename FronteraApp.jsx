@@ -167,10 +167,11 @@ function Hero({ playing, toggle }) {
               </span>
             </div>
 
-            <div className="fiu-1">
-              <img src="/frontera-logo.svg" alt="Radio La Frontera — La Primera del Sur de Chile"
+            {/* El logo es el título de la página: su alt queda como el <h1>. */}
+            <h1 className="fiu-1" style={{ margin: 0 }}>
+              <img src="/frontera-logo.svg" alt="Radio La Frontera 1110 AM — La Primera del Sur de Chile"
                 style={{ width: "100%", maxWidth: 460, height: "auto", display: "block" }} />
-            </div>
+            </h1>
 
             <p className="fiu-2" style={K({ fontWeight: 300, fontSize: 16, color: "rgba(255,255,255,0.72)", lineHeight: 1.65, maxWidth: 460 })}>
               {frontera?.intro}
@@ -248,7 +249,9 @@ function getCurrentProgram(programs) {
 function ProgramSchedule() {
   const { frontera } = useSiteContent();
   const PROGRAMS = frontera?.programs || [];
-  const [activeIdx, setActiveIdx] = useState(() => getCurrentProgram(PROGRAMS));
+  // -1 en el primer render: la página se prerenderiza en el build y la hora
+  // de quien visita recién se conoce al hidratar (el efecto la pone).
+  const [activeIdx, setActiveIdx] = useState(-1);
 
   React.useEffect(() => {
     setActiveIdx(getCurrentProgram(PROGRAMS));

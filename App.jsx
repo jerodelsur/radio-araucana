@@ -415,6 +415,7 @@ const DEMO_CLINICA = { nombre: "Clínica Los Notros", Icono: HeartPulse, tinta: 
 const ESPACIOS = {
   podcast: ["a", DEMO_AUTO],
   albiverde: ["a", DEMO_CLINICA],
+  noticias: ["a", DEMO_AUTO],
   tiempo: ["a", DEMO_CLINICA],
   player: ["c", DEMO_AUTO],
   franjaPodcast: ["b", DEMO_CLINICA],
@@ -1879,6 +1880,7 @@ function CuadritosFranja({ lista }) {
         <SectionHead
           id="cuadritos-title"
           kicker="Araucana Digital · Noticias"
+          sponsor={<Presenta espacio="noticias" />}
           title="La Región al Día."
           lede="Las noticias de la región explicadas con datos, lámina por lámina. Toca una para verla completa."
           aside={

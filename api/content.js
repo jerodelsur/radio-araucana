@@ -17,15 +17,16 @@ export const config = {
 let cachedBlobUrl = null;
 
 export default async function handler(req, res) {
-  // CDN cache de 60s con stale-while-revalidate: la mayoría de los page
-  // loads se sirven desde el edge sin invocar esta función. Edits en /admin
-  // tardan hasta ~60s en propagarse (antes era inmediato), trade-off
-  // necesario para no quemar la cuota de "Advanced Operations" de Hobby
-  // (2k/mes — el `list()` en cada page load llegaba a 3k+).
-  res.setHeader(
-    "Cache-Control",
-    "public, s-maxage=60, stale-while-revalidate=600"
-  );
+  // CDN cache de 60s: la mayoría de los page loads se sirven desde el edge
+  // sin invocar esta función. Edits en /admin tardan hasta ~60s en
+  // propagarse, trade-off necesario para no quemar la cuota de "Advanced
+  // Operations" de Hobby (2k/mes — el `list()` en cada page load llegaba a
+  // 3k+; ahora sólo corre en cold start).
+  //
+  // Sin stale-while-revalidate: con él, la primera visita después del minuto
+  // recibía igual la copia vieja (de hasta 10 minutos), así que un video
+  // borrado en /admin seguía saliendo en la portada al recargar.
+  res.setHeader("Cache-Control", "public, s-maxage=60");
 
   try {
     if (!cachedBlobUrl) {

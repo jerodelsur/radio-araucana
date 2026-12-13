@@ -791,6 +791,20 @@
                 onchange: (e) => { if (e.target.checked) v.peso = true; else delete v.peso; markDirty(); renderBody(); } }),
               "Destacado",
             ),
+            // Reels de «Temuco, Mi Ciudad»: se dice de qué entrevista salió y
+            // la portada lo muestra bajo esa entrevista; «resumen» va arriba.
+            fondoCaps().length || v.serie === SERIE_FONDO ? el("select", { class: "yt-tema", style: "flex:1 1 150px",
+              "aria-label": "Temuco, Mi Ciudad", title: "Si es un reel de la serie «Temuco, Mi Ciudad», elige de qué entrevista salió: se muestra en esa sección y no en la fila de reels",
+              onchange: (e) => {
+                const x = e.target.value;
+                if (!x) { if (v.serie === SERIE_FONDO) delete v.serie; delete v.de; }
+                else { v.serie = SERIE_FONDO; if (x === "resumen") delete v.de; else v.de = x; }
+                markDirty();
+              } },
+              el("option", { value: "" }, "Reel normal"),
+              el("option", { value: "resumen", selected: v.serie === SERIE_FONDO && !v.de ? "" : null }, "Mi Ciudad: resumen de la serie"),
+              fondoCaps().map((c) => el("option", { value: c.id, selected: v.serie === SERIE_FONDO && v.de === c.id ? "" : null }, "Mi Ciudad: " + c.nombre)),
+            ) : null,
           ) : el("div", { class: "yt-extra" },
             el("input", { class: "yt-serie", type: "text", list: "yt-series", value: v.serie || "",
               placeholder: "Serie (opcional)", "aria-label": "Serie",
@@ -971,6 +985,13 @@
   // «#FFMCS2026», con los logos y la frase del proyecto. Apagada, la sección
   // desaparece y esos capítulos quedan en la lista como una serie más.
   const SERIE_FONDO = "#FFMCS2026";
+  // Las entrevistas de la serie, para decir de cuál salió cada reel.
+  function fondoCaps() {
+    return ytList("episode").filter((v) => (v.serie || "").trim() === SERIE_FONDO).map((v) => {
+      const t = (v.title || "").replace(/\s*\|.*$/, ""); const i = t.indexOf(": ");
+      return { id: ytIdFromUrl(v.youtube), nombre: (i > 0 ? t.slice(i + 2).split(", ")[0] : t) || "entrevista" };
+    }).filter((c) => c.id);
+  }
   function fondoMediosBox() {
     const s = content.settings;
     const on = s.fondoMedios?.enabled === true;
@@ -989,7 +1010,7 @@
         (on
           ? (n ? `Encendida: la portada la muestra arriba del podcast, con ${n} ${n === 1 ? "capítulo" : "capítulos"}.` : "Encendida, pero no se ve: ningún capítulo tiene la serie «#FFMCS2026».")
           : "Apagada: la sección no existe en la portada.")
-        + " Entran los capítulos que tengan «#FFMCS2026» en el campo Serie. Cuando cierre el proyecto, apágala: los capítulos siguen en la lista como una serie más."),
+        + " Entran los capítulos que tengan «#FFMCS2026» en el campo Serie. Para sumar sus reels, elige en cada reel de qué entrevista salió (o «resumen de la serie»): van bajo esa entrevista y dejan de salir en la fila de reels. Cuando cierre el proyecto, apágala: los capítulos siguen en la lista como una serie más."),
     );
   }
 

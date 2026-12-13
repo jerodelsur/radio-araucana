@@ -285,6 +285,18 @@ const GlobalStyles = () => (
     .fondo .feature-card img { inset: 0 0 auto 0; height: auto; aspect-ratio: 16 / 9; }
     .fondo-frase { font-weight: 800; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.12; letter-spacing: -0.02em; color: var(--cream); text-wrap: balance; }
     .fondo-grid.uno .fondo-frase { font-size: clamp(24px, 2.8vw, 38px); }
+    /* Con cuatro entrevistas, auto-fit dejaba tres arriba y una sola abajo. */
+    @media (min-width: 1180px) { .fondo-grid.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+    @media (min-width: 640px) and (max-width: 1179px) { .fondo-grid.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .fondo-momentos { align-self: stretch; margin-top: 10px; padding-top: 14px; border-top: 1px solid rgba(246,243,238,.16); }
+    .fondo-momentos > p { margin-bottom: 10px; font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #FFB84D; }
+    .fondo-momentos > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+    .fondo-momento { position: relative; display: block; width: 100%; aspect-ratio: 9 / 16; border-radius: 10px; overflow: hidden; padding: 0; cursor: pointer; border: 1px solid rgba(246,243,238,.24); background: #0D1B3E; color: inherit; }
+    .fondo-momento img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+    .fondo-momento:hover img { transform: scale(1.05); }
+    .fondo-momento .play-ring { position: absolute; left: 8px; bottom: 8px; width: 30px; height: 30px; background: #FFB84D; color: #0D1B3E; }
+    .fondo-momento:hover .play-ring { background: #FFC76E; transform: scale(1.08); }
+    .fondo-resumen { display: grid; grid-template-columns: clamp(92px, 12vw, 128px) minmax(0, 1fr); gap: clamp(16px, 2.4vw, 28px); align-items: center; max-width: 600px; margin-bottom: clamp(28px, 4vw, 44px); padding: 14px; border: 1px solid rgba(246,243,238,.2); border-radius: 18px; background: rgba(13,27,62,.6); }
     .fondo-invitado { font-size: 15px; line-height: 1.45; color: rgba(246,243,238,.8); }
     .tag-ambar { display: inline-block; background: #FFB84D; color: #0D1B3E; font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; }
     .btn-ambar { background: #FFB84D; color: #0D1B3E; }
@@ -679,6 +691,8 @@ function toVideoItem(v, vertical) {
     invitado: typeof v.invitado === "string" ? v.invitado.trim() : "",
     cargo: typeof v.cargo === "string" ? v.cargo.trim() : "",
     peso: v.peso === true,
+    // Reels de «Temuco, Mi Ciudad»: el capítulo del que salió el momento.
+    de: typeof v.de === "string" ? getYouTubeId(v.de) || v.de.trim() : "",
   };
 }
 
@@ -779,6 +793,7 @@ function repartirCapitulos(episodes, settings, loading, hoy) {
 function useYouTube() {
   const content = useSiteContent();
   const videos = content.videos;
+  const fondo = fondoActivo(content.settings);
   // `loaded` lo pone App cuando llega /api/content: mientras tanto se ven los
   // esqueletos y no los videos del bundle, que pueden estar desactualizados.
   const loading = !content.loaded;
@@ -789,13 +804,23 @@ function useYouTube() {
     // mismo campo `peso` de los capítulos). Si no hay ninguno marcado, van
     // los 12 más nuevos: la sección no desaparece y la fila no se hace eterna
     // (el resto está a un toque, en la tarjeta de Instagram que la cierra).
-    const destacados = reels.filter((r) => r.peso);
+    // Con la sección del Fondo de Medios encendida, sus reels viven ahí (bajo
+    // cada entrevista) y no se repiten en la fila general.
+    const delFondo = (r) => fondo && r.serie === SERIE_FONDO;
+    const resto = reels.filter((r) => !delFondo(r));
+    const destacados = resto.filter((r) => r.peso);
+    const episodes = list.filter((v) => v?.kind !== "short").map((v) => toVideoItem(v, false)).filter(Boolean);
+    // En el orden en que se ven en la sección (el resumen y después cada
+    // entrevista con sus momentos), para que «siguiente» en el reproductor
+    // siga ese mismo recorrido.
+    const lugar = (r) => (r.de ? episodes.findIndex((e) => e.id === r.de) : -1);
     return {
       loading,
-      episodes: list.filter((v) => v?.kind !== "short").map((v) => toVideoItem(v, false)).filter(Boolean),
-      shorts: destacados.length ? destacados : reels.slice(0, 12),
+      episodes,
+      shorts: destacados.length ? destacados : resto.slice(0, 12),
+      fondoReels: reels.filter(delFondo).sort((a, b) => lugar(a) - lugar(b)),
     };
-  }, [videos, loading]);
+  }, [videos, loading, fondo]);
 }
 
 /* ─── Video modal (reproductor embebido) ──────────────────────────────────── */
@@ -1750,12 +1775,29 @@ function FondoSection({ data, onPlay }) {
   const { settings } = useSiteContent();
   const capitulos = useMemo(() => data.episodes.filter((e) => e.serie === SERIE_FONDO), [data.episodes]);
   if (data.loading || !fondoActivo(settings) || !capitulos.length) return null;
-  return <FondoCiudad capitulos={capitulos} onPlay={onPlay} />;
+  return <FondoCiudad capitulos={capitulos} reels={data.fondoReels || []} onPlay={onPlay} />;
 }
 
-function FondoCiudad({ capitulos, onPlay }) {
+// Un reel de la serie, chico: la sección puede mostrar una docena sin volverse
+// una pared, porque van de a tres bajo la entrevista de la que salieron.
+function FondoMomento({ reel, onPlay, etiqueta }) {
+  const titulo = cleanTitle(reel.title).replace(/\s*#FFMCS2026\s*$/i, "");
+  return (
+    <button type="button" className="fondo-momento" onClick={() => onPlay(reel, true)} title={titulo} aria-label={`${etiqueta}: ${titulo}`}>
+      <img src={reel.thumb} alt="" width="405" height="720" loading="lazy" decoding="async"
+        onError={(e) => { if (reel.thumbFallback && e.currentTarget.src !== reel.thumbFallback) e.currentTarget.src = reel.thumbFallback; }} />
+      <span className="play-ring" aria-hidden="true"><Play size={13} fill="currentColor" /></span>
+    </button>
+  );
+}
+
+function FondoCiudad({ capitulos, reels, onPlay }) {
   const ref = useReveal();
   const total = capitulos.length;
+  // Cada reel dice en /admin de qué entrevista salió. El que no dice ninguna
+  // es el resumen de la serie y va arriba, antes de las entrevistas.
+  const momentosDe = (c) => reels.filter((r) => r.de === c.id);
+  const resumen = reels.find((r) => !r.de) || null;
   // «Frase: Nombre, quién es | Temuco, Mi Ciudad». La frase ya va escrita en la
   // miniatura, así que al lado se presenta a la persona: el nombre en grande y
   // quién es debajo. Un título sin dos puntos va entero.
@@ -1784,9 +1826,24 @@ function FondoCiudad({ capitulos, onPlay }) {
           lede="Llegaron por amor, por trabajo o volvieron cuando nadie lo esperaba. Vecinas y vecinos de Temuco cuentan, con calma, por qué esta es su ciudad."
         />
 
-        <div className={`fondo-grid${total === 1 ? " uno" : ""}`}>
+        {resumen && (
+          <div className="fondo-resumen">
+            <FondoMomento reel={resumen} onPlay={onPlay} etiqueta="Reproducir el resumen de la serie" />
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
+              <span className="tag-ambar">Resumen</span>
+              <p className="fondo-frase">La serie en un minuto</p>
+              <p className="fondo-invitado">Las frases que quedan de cada historia, en un solo reel.</p>
+              <button type="button" className="btn btn-ambar btn-sm" onClick={() => onPlay(resumen, true)} style={{ marginTop: 4 }}>
+                <Play size={16} fill="currentColor" aria-hidden="true" /> Ver el resumen
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className={`fondo-grid${total === 1 ? " uno" : total === 4 ? " cuatro" : ""}`}>
           {capitulos.map((c, i) => {
             const { frase, nombre, quien } = partes(c);
+            const momentos = momentosDe(c);
             return (
               <article key={c.id} className="fondo-cap">
                 <button className="feature-card" onClick={() => onPlay(c, false)} aria-label={`Reproducir: ${frase}${nombre !== frase ? `, ${nombre}` : ""}`}>
@@ -1800,6 +1857,12 @@ function FondoCiudad({ capitulos, onPlay }) {
                   <button type="button" className="btn btn-ambar btn-sm" onClick={() => onPlay(c, false)} style={{ marginTop: 4 }}>
                     <Play size={16} fill="currentColor" aria-hidden="true" /> Ver la entrevista
                   </button>
+                  {momentos.length > 0 && (
+                    <div className="fondo-momentos" role="group" aria-label={`Momentos de la entrevista a ${nombre}`}>
+                      <p>{momentos.length === 1 ? "Un momento" : `${momentos.length} momentos`}</p>
+                      <div>{momentos.map((r) => <FondoMomento key={r.id} reel={r} onPlay={onPlay} etiqueta="Reproducir el momento" />)}</div>
+                    </div>
+                  )}
                 </div>
               </article>
             );
@@ -2827,7 +2890,7 @@ function AppInner() {
           video={modal.video}
           vertical={modal.vertical}
           onClose={closeVideo}
-          playlist={modal.vertical ? yt.shorts : yt.episodes}
+          playlist={!modal.vertical ? yt.episodes : yt.fondoReels.some((r) => r.id === modal.video.id) ? yt.fondoReels : yt.shorts}
           onNavigate={navigateVideo}
         />
       )}

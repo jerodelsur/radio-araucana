@@ -1754,12 +1754,16 @@ function FondoSection({ data, onPlay }) {
 function FondoCiudad({ capitulos, onPlay }) {
   const ref = useReveal();
   const total = capitulos.length;
-  // «Frase: Nombre, quién es | Temuco, Mi Ciudad» → la frase en grande y la
-  // persona debajo. Un título sin dos puntos va entero como frase.
+  // «Frase: Nombre, quién es | Temuco, Mi Ciudad». La frase ya va escrita en la
+  // miniatura, así que al lado se presenta a la persona: el nombre en grande y
+  // quién es debajo. Un título sin dos puntos va entero.
   const partes = (c) => {
     const t = cleanTitle(c.title).replace(/\s*\|\s*Temuco,? Mi Ciudad\s*$/i, "");
     const i = t.indexOf(": ");
-    return i > 0 ? { frase: t.slice(0, i), invitado: t.slice(i + 2) } : { frase: t, invitado: "" };
+    if (i <= 0) return { frase: t, nombre: t, quien: "" };
+    const [nombre, ...resto] = t.slice(i + 2).split(", ");
+    const quien = resto.join(", ");
+    return { frase: t.slice(0, i), nombre, quien: quien.charAt(0).toUpperCase() + quien.slice(1) };
   };
   return (
     <section id="temuco-mi-ciudad" aria-labelledby="fondo-title" className="fondo">
@@ -1780,17 +1784,17 @@ function FondoCiudad({ capitulos, onPlay }) {
 
         <div className={`fondo-grid${total === 1 ? " uno" : ""}`}>
           {capitulos.map((c, i) => {
-            const { frase, invitado } = partes(c);
+            const { frase, nombre, quien } = partes(c);
             return (
               <article key={c.id} className="fondo-cap">
-                <button className="feature-card" onClick={() => onPlay(c, false)} aria-label={`Reproducir: ${frase}`}>
+                <button className="feature-card" onClick={() => onPlay(c, false)} aria-label={`Reproducir: ${frase}${nombre !== frase ? `, ${nombre}` : ""}`}>
                   <img src={c.thumbHd || c.thumb} alt="" width="1280" height="720" loading="lazy" decoding="async"
                     onError={(e) => { if (c.thumb && e.currentTarget.src !== c.thumb) e.currentTarget.src = c.thumb; }} />
                 </button>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10, padding: "0 4px" }}>
                   <span className="tag-ambar">Entrevista {String(total - i).padStart(2, "0")}</span>
-                  <p className="fondo-frase">{frase}</p>
-                  {invitado && <p className="fondo-invitado">{invitado}</p>}
+                  <p className="fondo-frase">{nombre}</p>
+                  {quien && <p className="fondo-invitado">{quien}</p>}
                   <button type="button" className="btn btn-ambar btn-sm" onClick={() => onPlay(c, false)} style={{ marginTop: 4 }}>
                     <Play size={16} fill="currentColor" aria-hidden="true" /> Ver la entrevista
                   </button>

@@ -277,7 +277,10 @@ const GlobalStyles = () => (
     .fondo-cap { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .fondo-grid.uno .fondo-cap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
     @media (max-width: 860px) { .fondo-grid.uno .fondo-cap { display: flex; } }
-    .fondo .feature-card { border-color: rgba(246,243,238,.24); background: #0D1B3E; box-shadow: 0 24px 60px -28px rgba(4,9,26,.9); }
+    /* Las miniaturas de la serie traen abajo su propia franja de logos (18% del
+       alto). Acá se recorta, porque la sección ya muestra los logos una vez. */
+    .fondo .feature-card { aspect-ratio: 16 / 7.38; border-color: rgba(246,243,238,.24); background: #0D1B3E; box-shadow: 0 24px 60px -28px rgba(4,9,26,.9); }
+    .fondo .feature-card img { inset: 0 0 auto 0; height: auto; aspect-ratio: 16 / 9; }
     .fondo-frase { font-weight: 800; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.12; letter-spacing: -0.02em; color: var(--cream); text-wrap: balance; }
     .fondo-grid.uno .fondo-frase { font-size: clamp(24px, 2.8vw, 38px); }
     .fondo-invitado { font-size: 15px; line-height: 1.45; color: rgba(246,243,238,.8); }

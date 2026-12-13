@@ -1828,7 +1828,7 @@ function FondoCiudad({ capitulos, reels, onPlay }) {
 
         {resumen && (
           <div className="fondo-resumen">
-            <FondoMomento reel={resumen} onPlay={onPlay} etiqueta="Reproducir el resumen de la serie" portada="/fondo-medios/resumen-portada.jpg" />
+            <FondoMomento reel={resumen} onPlay={onPlay} etiqueta="Reproducir el resumen de la serie" portada="/fondo-medios/resumen-portada-4.jpg" />
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
               <span className="tag-ambar">Resumen</span>
               <p className="fondo-frase">La serie en un minuto</p>

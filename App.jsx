@@ -267,7 +267,9 @@ const GlobalStyles = () => (
     .club-aire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: clamp(32px, 5vw, 56px); padding: 18px 22px; border: 1px solid rgba(246,243,238,.2); border-radius: 16px; background: rgba(8,24,13,.45); }
 
     .fondo { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid rgba(246,243,238,.14); border-bottom: 1px solid rgba(246,243,238,.14); background: linear-gradient(180deg, #0D1B3E 0%, #16295A 62%, #1B2F66 100%); }
-    .fondo-paisaje { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(170px, 24vw, 320px); pointer-events: none; }
+    /* El paisaje mantiene su proporción para que el volcán nunca se corte: en
+       pantallas angostas no baja de 765 px de ancho y se ve su lado derecho. */
+    .fondo-paisaje { position: absolute; right: 0; bottom: 0; width: max(100%, 765px); aspect-ratio: 1440 / 320; pointer-events: none; }
     .fondo-sol { position: absolute; top: clamp(36px, 6vw, 84px); right: clamp(24px, 9vw, 150px); width: clamp(120px, 14vw, 190px); aspect-ratio: 1; border-radius: 50%; background: #FFB84D; box-shadow: 0 0 0 clamp(18px, 2.4vw, 34px) rgba(255,184,77,.1), 0 0 0 clamp(40px, 5vw, 72px) rgba(255,184,77,.06); pointer-events: none; }
     @media (max-width: 1100px) { .fondo-sol { top: -40px; right: -40px; opacity: .22; } }
     .fondo .kicker { color: #FFB84D; }

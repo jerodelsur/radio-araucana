@@ -1780,11 +1780,11 @@ function FondoSection({ data, onPlay }) {
 
 // Un reel de la serie, chico: la sección puede mostrar una docena sin volverse
 // una pared, porque van de a tres bajo la entrevista de la que salieron.
-function FondoMomento({ reel, onPlay, etiqueta }) {
+function FondoMomento({ reel, onPlay, etiqueta, portada }) {
   const titulo = cleanTitle(reel.title).replace(/\s*#FFMCS2026\s*$/i, "");
   return (
     <button type="button" className="fondo-momento" onClick={() => onPlay(reel, true)} title={titulo} aria-label={`${etiqueta}: ${titulo}`}>
-      <img src={reel.thumb} alt="" width="405" height="720" loading="lazy" decoding="async"
+      <img src={portada || reel.thumb} alt="" width="405" height="720" loading="lazy" decoding="async"
         onError={(e) => { if (reel.thumbFallback && e.currentTarget.src !== reel.thumbFallback) e.currentTarget.src = reel.thumbFallback; }} />
       <span className="play-ring" aria-hidden="true"><Play size={13} fill="currentColor" /></span>
     </button>
@@ -1828,7 +1828,7 @@ function FondoCiudad({ capitulos, reels, onPlay }) {
 
         {resumen && (
           <div className="fondo-resumen">
-            <FondoMomento reel={resumen} onPlay={onPlay} etiqueta="Reproducir el resumen de la serie" />
+            <FondoMomento reel={resumen} onPlay={onPlay} etiqueta="Reproducir el resumen de la serie" portada="/fondo-medios/resumen-portada.jpg" />
             <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 8, minWidth: 0 }}>
               <span className="tag-ambar">Resumen</span>
               <p className="fondo-frase">La serie en un minuto</p>

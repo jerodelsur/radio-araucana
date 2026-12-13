@@ -266,6 +266,28 @@ const GlobalStyles = () => (
     @media (max-width: 480px) { .club-fila { grid-template-columns: 38px 96px 1fr; gap: 10px; padding: 10px 4px; } .club-dorsal { font-size: 24px; } }
     .club-aire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: clamp(32px, 5vw, 56px); padding: 18px 22px; border: 1px solid rgba(246,243,238,.2); border-radius: 16px; background: rgba(8,24,13,.45); }
 
+    .fondo { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid rgba(246,243,238,.14); border-bottom: 1px solid rgba(246,243,238,.14); background: linear-gradient(180deg, #0D1B3E 0%, #16295A 62%, #1B2F66 100%); }
+    .fondo-paisaje { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: clamp(170px, 24vw, 320px); pointer-events: none; }
+    .fondo-sol { position: absolute; top: clamp(36px, 6vw, 84px); right: clamp(24px, 9vw, 150px); width: clamp(120px, 14vw, 190px); aspect-ratio: 1; border-radius: 50%; background: #FFB84D; box-shadow: 0 0 0 clamp(18px, 2.4vw, 34px) rgba(255,184,77,.1), 0 0 0 clamp(40px, 5vw, 72px) rgba(255,184,77,.06); pointer-events: none; }
+    @media (max-width: 1100px) { .fondo-sol { top: -40px; right: -40px; opacity: .22; } }
+    .fondo .kicker { color: #FFB84D; }
+    .fondo .kicker::before { background: #FFB84D; }
+    .fondo .lede { color: rgba(246,243,238,.82); }
+    .fondo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(20px, 3vw, 32px); }
+    .fondo-cap { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .fondo-grid.uno .fondo-cap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 40px); align-items: center; }
+    @media (max-width: 860px) { .fondo-grid.uno .fondo-cap { display: flex; } }
+    .fondo .feature-card { border-color: rgba(246,243,238,.24); background: #0D1B3E; box-shadow: 0 24px 60px -28px rgba(4,9,26,.9); }
+    .fondo-frase { font-weight: 800; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.12; letter-spacing: -0.02em; color: var(--cream); text-wrap: balance; }
+    .fondo-grid.uno .fondo-frase { font-size: clamp(24px, 2.8vw, 38px); }
+    .fondo-invitado { font-size: 15px; line-height: 1.45; color: rgba(246,243,238,.8); }
+    .tag-ambar { display: inline-block; background: #FFB84D; color: #0D1B3E; font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; padding: 6px 10px; border-radius: 6px; }
+    .btn-ambar { background: #FFB84D; color: #0D1B3E; }
+    .btn-ambar:hover { background: #FFC76E; transform: translateY(-1px); }
+    .fondo-financia { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: clamp(32px, 5vw, 56px); padding: 16px 22px; border-radius: 14px; background: #fff; color: #1F3763; }
+    .fondo-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; }
+    .fondo-logos img { height: clamp(40px, 5vw, 54px); width: auto; }
+    .fondo-financia p { flex: 1 1 260px; font-weight: 600; font-size: 14px; line-height: 1.45; }
     .feature-card { position: relative; display: block; border-radius: 18px; overflow: hidden; background: #0e1a12; aspect-ratio: 16/9; cursor: pointer; border: 1px solid var(--line); text-align: left; width: 100%; color: inherit; padding: 0; }
     .feature-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease); }
     .feature-card:hover img { transform: scale(1.04); }
@@ -668,6 +690,13 @@ const ESPECIALES = "Especiales";
 // se marcan en /admin con este nombre en el campo «Serie»; como ya tienen su
 // lugar, no se repiten como fila en «Más capítulos» ni en «Especiales».
 const SERIE_CLUB = "Deportes Temuco";
+// Sección temporal del Fondo de Medios (FondoSection): mientras esté encendida
+// en /admin, los capítulos con esta serie tienen su propio lugar en la portada
+// y tampoco se repiten en la lista. Apagada, la sección no existe y la serie
+// vuelve a ser una fila más de «Más capítulos», así que nada se pierde.
+const SERIE_FONDO = "#FFMCS2026";
+const fondoActivo = (settings) => settings?.fondoMedios?.enabled === true;
+const conSeccion = (serie, settings) => serie === SERIE_CLUB || (serie === SERIE_FONDO && fondoActivo(settings));
 
 // Cada lugar de la portada tiene un solo rol, así ningún capítulo sale dos veces:
 // - Arriba (reproductor del header): el ▶ fijado en /admin o, si no hay, el
@@ -720,7 +749,7 @@ function repartirCapitulos(episodes, settings, loading, hoy) {
   const items = [];
   const grupos = new Map();
   for (const e of episodes) {
-    if (fuera.has(e.id) || e.serie === SERIE_CLUB) continue;
+    if (fuera.has(e.id) || conSeccion(e.serie, settings)) continue;
     if (!e.serie) { items.push({ tipo: "capitulo", key: e.id, ep: e }); continue; }
     let g = grupos.get(e.serie);
     if (!g) {
@@ -1294,6 +1323,7 @@ function PodcastSection({ data, portada, onPlay }) {
   // todos. «Especiales» son las series, una fila por serie.
   const [tema, setTema] = useState("");
   const { episodes } = data;
+  const { settings } = useSiteContent();
   const temas = useMemo(() => {
     const cuenta = new Map();
     for (const e of episodes) if (e.tema) cuenta.set(e.tema, (cuenta.get(e.tema) || 0) + 1);
@@ -1304,12 +1334,12 @@ function PodcastSection({ data, portada, onPlay }) {
   const especiales = useMemo(() => {
     const grupos = new Map();
     for (const e of episodes) {
-      if (!e.serie || e.serie === SERIE_CLUB) continue;
+      if (!e.serie || conSeccion(e.serie, settings)) continue;
       if (!grupos.has(e.serie)) grupos.set(e.serie, { tipo: "serie", key: `serie:${e.serie}`, serie: e.serie, capitulos: [] });
       grupos.get(e.serie).capitulos.push(e);
     }
     return [...grupos.values()];
-  }, [episodes]);
+  }, [episodes, settings]);
   const filtrados = useMemo(() => {
     if (!tema) return items;
     if (tema === ESPECIALES) return especiales;
@@ -1701,6 +1731,82 @@ function FilaSerie({ grupo, abierta, onToggle, onPlay }) {
         </div>
       )}
     </div>
+  );
+}
+
+/* ─── Temuco, Mi Ciudad (sección temporal del Fondo de Medios) ────────────── */
+// Los capítulos con la serie «#FFMCS2026», con la gráfica propia del proyecto:
+// azul noche, volcán y sol ámbar, sin el verde de la casa. Abajo van los tres
+// logos obligatorios y la frase de financiamiento tal como la pide el
+// Ministerio. Se prende y se apaga en /admin → «Podcast y reels»
+// (settings.fondoMedios.enabled); cuando el proyecto cierre basta apagarla.
+// Dos componentes por lo mismo que ClubSection (useReveal observa al montar).
+function FondoSection({ data, onPlay }) {
+  const { settings } = useSiteContent();
+  const capitulos = useMemo(() => data.episodes.filter((e) => e.serie === SERIE_FONDO), [data.episodes]);
+  if (data.loading || !fondoActivo(settings) || !capitulos.length) return null;
+  return <FondoCiudad capitulos={capitulos} onPlay={onPlay} />;
+}
+
+function FondoCiudad({ capitulos, onPlay }) {
+  const ref = useReveal();
+  const total = capitulos.length;
+  // «Frase: Nombre, quién es | Temuco, Mi Ciudad» → la frase en grande y la
+  // persona debajo. Un título sin dos puntos va entero como frase.
+  const partes = (c) => {
+    const t = cleanTitle(c.title).replace(/\s*\|\s*Temuco,? Mi Ciudad\s*$/i, "");
+    const i = t.indexOf(": ");
+    return i > 0 ? { frase: t.slice(0, i), invitado: t.slice(i + 2) } : { frase: t, invitado: "" };
+  };
+  return (
+    <section id="temuco-mi-ciudad" aria-labelledby="fondo-title" className="fondo">
+      <span className="fondo-sol" aria-hidden="true" />
+      <svg className="fondo-paisaje" viewBox="0 0 1440 320" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <polygon fill="#2F4A8A" points="620,320 860,190 1045,42 1070,50 1096,44 1114,43 1300,196 1440,262 1440,320" />
+        <polygon fill="#D6DEF0" points="1045,42 1070,50 1096,44 1114,43 1166,90 1136,80 1118,106 1090,78 1062,110 1034,82 994,92" />
+        <path fill="#223870" d="M0,320 L0,220 C180,170 300,240 470,200 C640,160 760,240 930,205 C1100,170 1250,240 1440,190 L1440,320 Z" />
+        <path fill="#182A5A" d="M0,320 L0,266 C200,230 340,290 540,256 C740,222 900,296 1090,260 C1250,230 1350,274 1440,252 L1440,320 Z" />
+      </svg>
+      <div className="container reveal" ref={ref} style={{ position: "relative", zIndex: 1 }}>
+        <SectionHead
+          id="fondo-title"
+          kicker="#FFMCS2026"
+          title={<>Temuco, Mi Ciudad. <span style={{ color: "rgba(246,243,238,.62)" }}>Historias de quienes eligieron quedarse.</span></>}
+          lede="Llegaron por amor, por trabajo o volvieron cuando nadie lo esperaba. Vecinas y vecinos de Temuco cuentan, con calma, por qué esta es su ciudad."
+        />
+
+        <div className={`fondo-grid${total === 1 ? " uno" : ""}`}>
+          {capitulos.map((c, i) => {
+            const { frase, invitado } = partes(c);
+            return (
+              <article key={c.id} className="fondo-cap">
+                <button className="feature-card" onClick={() => onPlay(c, false)} aria-label={`Reproducir: ${frase}`}>
+                  <img src={c.thumbHd || c.thumb} alt="" width="1280" height="720" loading="lazy" decoding="async"
+                    onError={(e) => { if (c.thumb && e.currentTarget.src !== c.thumb) e.currentTarget.src = c.thumb; }} />
+                </button>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 10, padding: "0 4px" }}>
+                  <span className="tag-ambar">Entrevista {String(total - i).padStart(2, "0")}</span>
+                  <p className="fondo-frase">{frase}</p>
+                  {invitado && <p className="fondo-invitado">{invitado}</p>}
+                  <button type="button" className="btn btn-ambar btn-sm" onClick={() => onPlay(c, false)} style={{ marginTop: 4 }}>
+                    <Play size={16} fill="currentColor" aria-hidden="true" /> Ver la entrevista
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="fondo-financia">
+          <div className="fondo-logos">
+            <img src="/fondo-medios/gobierno-de-chile.png" alt="Ministerio Secretaría General de Gobierno, Gobierno de Chile" width="194" height="176" loading="lazy" decoding="async" />
+            <img src="/fondo-medios/fondo-de-medios.png" alt="Fondo de Fomento de Medios de Comunicación Social" width="399" height="150" loading="lazy" decoding="async" />
+            <img src="/fondo-medios/consejo-regional.png" alt="Consejo Regional de La Araucanía" width="475" height="150" loading="lazy" decoding="async" />
+          </div>
+          <p>Proyecto financiado a través del Fondo de Fomento de Medios de Comunicación Social del Gobierno de Chile y del Consejo Regional.</p>
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -2690,6 +2796,7 @@ function AppInner() {
       <main id="contenido" style={{ paddingBottom: 72 }}>
         <Hero playing={araucanaPlaying} toggle={toggleAraucana} latest={yt.episodes[0]} portada={portada} />
         <WeatherTicker />
+        <FondoSection data={yt} onPlay={openVideo} />
         <PodcastSection data={yt} portada={portada} onPlay={openVideo} />
         <FranjaPublicidad espacio="franjaPodcast" />
         <ClubSection data={yt} portada={portada} onPlay={openVideo} playing={araucanaPlaying} toggle={toggleAraucana} />

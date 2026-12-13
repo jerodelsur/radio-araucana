@@ -966,6 +966,33 @@
     );
   }
 
+  // Sección temporal «Temuco, Mi Ciudad» (Fondo de Medios 2026). Encendida,
+  // la portada muestra arriba del podcast los capítulos con la serie
+  // «#FFMCS2026», con los logos y la frase del proyecto. Apagada, la sección
+  // desaparece y esos capítulos quedan en la lista como una serie más.
+  const SERIE_FONDO = "#FFMCS2026";
+  function fondoMediosBox() {
+    const s = content.settings;
+    const on = s.fondoMedios?.enabled === true;
+    const n = ytList("episode").filter((v) => (v.serie || "").trim() === SERIE_FONDO).length;
+    const checkbox = el("input", { type: "checkbox",
+      oninput: (e) => { s.fondoMedios = { ...(s.fondoMedios || {}), enabled: e.target.checked }; markDirty(); renderBody(); } });
+    if (on) checkbox.setAttribute("checked", "");
+    return el("div", { class: "yt-destacado", style: on ? "border-color:var(--green-bright)" : "" },
+      el("div", { class: "yt-destacado-head" },
+        el("label", { style: "display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--bone)" },
+          checkbox,
+          el("span", null, "Sección temporal «Temuco, Mi Ciudad» (Fondo de Medios)"),
+        ),
+      ),
+      el("span", { class: "yt-hint", style: "flex-basis:100%" },
+        (on
+          ? (n ? `Encendida: la portada la muestra arriba del podcast, con ${n} ${n === 1 ? "capítulo" : "capítulos"}.` : "Encendida, pero no se ve: ningún capítulo tiene la serie «#FFMCS2026».")
+          : "Apagada: la sección no existe en la portada.")
+        + " Entran los capítulos que tengan «#FFMCS2026» en el campo Serie. Cuando cierre el proyecto, apágala: los capítulos siguen en la lista como una serie más."),
+    );
+  }
+
   function renderPodcast() {
     const series = [...new Set(ytList("episode").map((v) => (v.serie || "").trim()).filter(Boolean))];
     return el("div", { class: "panel active" },
@@ -974,6 +1001,7 @@
         "Los capítulos y reels que se ven en la portada, en el orden de esta lista. Pega un link de YouTube y se agrega arriba de todo, en la columna que corresponda. Arrastra ⠿ para reordenar (en el celular usa ↑ y ↓). ▶ fija el video del reproductor del header; sin ▶ va solo el capítulo más nuevo. ★ elige la entrevista de la semana, el capítulo grande de la sección Podcast: dura 7 días y nunca repite el de arriba. «Destacada» suma el capítulo a la fila de entrevistas destacadas que va bajo el capítulo grande (con dos o más se muestra la fila); cuando el ★ vence, parte en la destacada más nueva. Los capítulos con la misma serie se muestran juntos: si el ★ es parte de una serie, la portada muestra la serie completa. En los reels, «Destacado» elige cuáles salen en la portada: con uno o más marcados, salen sólo esos, en el orden de la lista. Recuerda Guardar; la portada tarda hasta 1 minuto en actualizarse."),
       ytAddBox(),
       ytDestacadoBox(),
+      fondoMediosBox(),
       el("datalist", { id: "yt-series" }, series.map((s) => el("option", { value: s }))),
       el("div", { class: "yt-cols" },
         ytColumn("episode", "Capítulos"),

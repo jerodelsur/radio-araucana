@@ -1,13 +1,16 @@
 // Horarios de difusión (Bertha, 2026-05-15).
 //
 // Cada día de difusión (1 o 15 del mes) tiene 2 bloques horarios. Cada
-// extracto se difunde 3 veces consecutivas (una emisión por hora del bloque).
-// Internamente, dentro de cada hora hay 24 slots de 2:30 min — el cliente y
-// el certificado solo necesitan saber "A o B", no el slot exacto.
+// extracto se difunde UNA sola vez, en la hora de su bloque: desde la ley
+// N° 21.770 y la resolución DGA (exenta) N° 3.183 de 2026 el art. 131 del
+// Código de Aguas pide un mensaje radial (antes eran tres), los días 1 o 15,
+// entre las 8:00 y las 20:00.
+// Internamente, dentro de la hora hay 24 slots de 2:30 min — el cliente solo
+// necesita saber "A o B"; la hora exacta va en el certificado.
 
 export const TIME_BLOCKS = Object.freeze({
-  A: Object.freeze({ id: "A", hours: ["08:00", "10:00", "12:00"], capacity: 24 }),
-  B: Object.freeze({ id: "B", hours: ["09:00", "11:00", "13:00"], capacity: 24 }),
+  A: Object.freeze({ id: "A", hours: ["08:00"], capacity: 24 }),
+  B: Object.freeze({ id: "B", hours: ["09:00"], capacity: 24 }),
 });
 
 export const BLOCK_CAPACITY = 24;
@@ -15,7 +18,7 @@ export const DAILY_CAPACITY = 48;
 
 /**
  * Devuelve un texto humano para mostrar al cliente / poner en el certificado.
- * Ej: "Horario A — 08:00, 10:00, 12:00"
+ * Ej: "Horario A — 08:00"
  * @param {"A"|"B"|null|undefined} blockId
  */
 export function blockLabel(blockId) {

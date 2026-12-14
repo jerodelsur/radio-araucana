@@ -164,14 +164,14 @@ export default function AdminCalendario() {
           <>
             <BlockTable
               blockId="A"
-              title="Horario A — 08:00, 10:00, 12:00"
+              title="Horario A — 08:00"
               rows={byBlock.A}
               capacity={BLOCK_CAPACITY}
             />
             <div style={{ height: 18 }} />
             <BlockTable
               blockId="B"
-              title="Horario B — 09:00, 11:00, 13:00"
+              title="Horario B — 09:00"
               rows={byBlock.B}
               capacity={BLOCK_CAPACITY}
             />

@@ -97,7 +97,7 @@ export default function Confirmacion() {
               marginBottom: 18,
             }}
           >
-            <strong style={{ color: T.greenDark }}>Qué pasa después:</strong> el día agendado, la radio difunde el aviso 3 veces. Al día hábil siguiente recibes el certificado de difusión y la factura electrónica al email de facturación que indicaste.
+            <strong style={{ color: T.greenDark }}>Qué pasa después:</strong> el día agendado, la radio difunde el aviso una vez. Al día hábil siguiente recibes el certificado de difusión y la factura electrónica al email de facturación que indicaste.
           </div>
 
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>

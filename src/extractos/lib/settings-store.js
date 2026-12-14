@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   radio_bank_account_type: "Cuenta Corriente",
   radio_bank_account_number: "0-000-9874438-0",
   radio_coverage_default: "Provincia de Cautín, IX Región de La Araucanía",
-  default_broadcast_times: ["10:00", "10:05", "10:10"],
+  default_broadcast_times: ["08:00"],
   notification_emails: [
     "extractos@araucanayfrontera.cl",
   ],

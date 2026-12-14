@@ -379,35 +379,25 @@ function CoverageSection({ settings }) {
 
 /* ─── Horarios de difusión ────────────────────────────────────────────────── */
 function BroadcastTimesSection({ settings }) {
-  const initialList = settings.default_broadcast_times ?? ["10:05", "11:05", "11:35"];
-  const initial = {
-    t1: initialList[0] || "",
-    t2: initialList[1] || "",
-    t3: initialList[2] || "",
-  };
+  const initialList = settings.default_broadcast_times ?? ["08:00"];
+  const initial = { t1: initialList[0] || "" };
   const { draft, setField, dirty, savedAt, markSaved, revert } = useDraft(initial);
 
   return (
     <Section
-      title="Horarios típicos de difusión"
-      description="3 emisiones diarias. Estos horarios se pre-llenan al marcar una orden como difundida; la operadora puede ajustarlos por orden."
+      title="Horario típico de difusión"
+      description="Una emisión por extracto, entre las 8:00 y las 20:00 (resolución DGA N° 3.183 de 2026). Se usa al marcar como difundido un extracto que no tiene horario A/B asignado."
       dirty={dirty}
       savedAt={savedAt}
       onRevert={revert}
       onSave={() => {
-        updateSettings({ default_broadcast_times: [draft.t1, draft.t2, draft.t3] });
+        updateSettings({ default_broadcast_times: [draft.t1] });
         markSaved();
       }}
     >
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
-        <Field label="Emisión 1" htmlFor="t1">
-          <Input id="t1" type="time" value={draft.t1} onChange={(e) => setField("t1", e.target.value)} />
-        </Field>
-        <Field label="Emisión 2" htmlFor="t2">
-          <Input id="t2" type="time" value={draft.t2} onChange={(e) => setField("t2", e.target.value)} />
-        </Field>
-        <Field label="Emisión 3" htmlFor="t3">
-          <Input id="t3" type="time" value={draft.t3} onChange={(e) => setField("t3", e.target.value)} />
+      <div style={{ maxWidth: 220 }}>
+        <Field label="Hora de emisión" htmlFor="t1">
+          <Input id="t1" type="time" min="08:00" max="20:00" value={draft.t1} onChange={(e) => setField("t1", e.target.value)} />
         </Field>
       </div>
     </Section>

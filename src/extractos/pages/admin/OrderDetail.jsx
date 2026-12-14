@@ -356,9 +356,12 @@ function ExtractsSection({ extracts, busy, order, userId, settings, patchExtract
 }
 
 function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract, reassignExtractBlock }) {
-  const broadcastTimes = Array.isArray(settings?.default_broadcast_times) && settings.default_broadcast_times.length >= 3
-    ? settings.default_broadcast_times
-    : ["10:00", "10:05", "10:10"];
+  // Una sola emisión por extracto (res. DGA exenta N° 3.183 de 2026). La hora
+  // sale del bloque asignado; si no tiene bloque, de la configuración.
+  const broadcastTime =
+    TIME_BLOCKS[ex.time_block]?.hours[0] ||
+    (Array.isArray(settings?.default_broadcast_times) && settings.default_broadcast_times[0]) ||
+    "08:00";
   const [confirming, setConfirming] = useState(false);
 
   const orderPaid = order.status === "paid" || order.status === "broadcast_complete";
@@ -371,9 +374,9 @@ function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract,
         status: "broadcast_complete",
         broadcast_marked_at: new Date().toISOString(),
         broadcast_marked_by: userId || null,
-        broadcast_time_1: broadcastTimes[0] || null,
-        broadcast_time_2: broadcastTimes[1] || null,
-        broadcast_time_3: broadcastTimes[2] || null,
+        broadcast_time_1: broadcastTime,
+        broadcast_time_2: null,
+        broadcast_time_3: null,
       },
       `Extracto #${ex.extract_index} marcado como difundido.`,
     );
@@ -475,8 +478,8 @@ function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract,
       {confirming ? (
         <div style={{ background: T.cream, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
           <p style={{ fontSize: 13, marginBottom: 4 }}>
-            Confirmas que el extracto #{ex.extract_index} se transmitió hoy en{" "}
-            <strong>{broadcastTimes.slice(0,3).join(" · ")}</strong>.
+            Confirmas que el extracto #{ex.extract_index} se transmitió hoy, una vez, a las{" "}
+            <strong>{broadcastTime}</strong>.
           </p>
           <p style={{ fontSize: 11.5, color: T.inkSoft, marginBottom: 10 }}>
             Esta acción no envía email al cliente — Bertha envía después el certificado y la factura.

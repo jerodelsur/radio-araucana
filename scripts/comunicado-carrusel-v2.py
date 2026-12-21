@@ -113,18 +113,12 @@ def hechos():
     return im
 
 
-def cita(arriba=True):
-    base = foto("gabinetes.jpg", (0, 475, 899, 1599), gamma=0.7)
-    if arriba:  # cita arriba: abajo quedan a la vista los gabinetes y el piso
-        im = velo(velo(base, 640, 150, 250, arriba=True), 1130, 1350, 235)
-        d = ImageDraw.Draw(im)
-        d.text((M - 6, 60), "«", font=f("Georgia Bold", 150), fill=ROJO_VIVO)
-        lineas(d, 204, ["Lo que no se", "llevaron, lo", "destruyeron»."], f("Georgia Bold Italic", 104), PAPEL, 114)
-    else:
-        im = velo(base, 560, 980, 250)
-        d = ImageDraw.Draw(im)
-        d.text((M - 6, 668), "«", font=f("Georgia Bold", 150), fill=ROJO_VIVO)
-        lineas(d, 812, ["Lo que no se", "llevaron, lo", "destruyeron»."], f("Georgia Bold Italic", 104), PAPEL, 114)
+def cita():
+    # Encuadre cerrado sobre los tres gabinetes desarmados, de frente; la cita va abajo.
+    im = velo(foto("gabinetes.jpg", (130, 372, 830, 1247), gamma=0.66), 700, 930, 252)
+    d = ImageDraw.Draw(im)
+    d.text((M - 6, 700), "«", font=f("Georgia Bold", 150), fill=ROJO_VIVO)
+    lineas(d, 842, ["Lo que no se", "llevaron, lo", "destruyeron»."], f("Georgia Bold Italic", 104), PAPEL, 114)
     pie(d, 3)
     return im
 

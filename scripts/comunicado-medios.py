@@ -92,6 +92,8 @@ def main():
     sala.save(SALIDA / "sala-1600.jpg", quality=84, optimize=True, progressive=True)
     sala.resize((900, round(sala.height * 900 / sala.width)), Image.LANCZOS).save(SALIDA / "sala-900.jpg", quality=82, optimize=True, progressive=True)
     foto("interior-gabinetes.jpeg").save(SALIDA / "gabinetes.jpg", quality=84, optimize=True, progressive=True)
+    # Recorte apaisado (4:3) de la misma foto: los tres gabinetes de frente y el piso.
+    foto("interior-gabinetes.jpeg").crop((0, 400, 899, 1074)).save(SALIDA / "gabinetes-ancha.jpg", quality=86, optimize=True, progressive=True)
     foto("torre.jpeg").save(SALIDA / "torre.jpg", quality=84, optimize=True, progressive=True)
     # Miniatura de la portada del sitio: recorte 4:5 en torno al gabinete.
     sala.crop((500, 150, 1220, 1050)).resize((480, 600), Image.LANCZOS).save(SALIDA / "portada.jpg", quality=86, optimize=True)

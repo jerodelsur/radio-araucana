@@ -142,6 +142,16 @@ const GlobalStyles = () => (
 
     /* Header */
     .site-header { position: sticky; top: 0; z-index: 1000; background: rgba(25,25,25,.78); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--line); }
+
+    /* Comunicado oficial de Radio La Frontera: bloque sobrio arriba del hero. */
+    .comunicado { display: block; background: #121010; border-bottom: 1px solid var(--line); border-top: 3px solid #A8241D; color: var(--cream); text-decoration: none; }
+    .comunicado-in { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: center; padding-top: 16px; padding-bottom: 16px; }
+    .comunicado-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+    .comunicado-rotulo { font-weight: 700; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #F0766B; }
+    .comunicado-titulo { font-weight: 800; font-size: clamp(17px, 2.5vw, 30px); line-height: 1.14; letter-spacing: -0.015em; margin: 6px 0 8px; text-wrap: balance; }
+    .comunicado-cta { font-weight: 700; font-size: 14px; color: var(--cream); text-decoration: underline; text-decoration-color: rgba(246,243,238,.4); text-underline-offset: 4px; }
+    .comunicado:hover .comunicado-cta { text-decoration-color: #F0766B; }
+    @media (min-width: 768px) { .comunicado-in { grid-template-columns: 132px minmax(0, 1fr); gap: 28px; padding-top: 22px; padding-bottom: 22px; } .comunicado-rotulo { font-size: 12px; } }
     .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--cream-70); text-decoration: none; transition: color 150ms var(--ease), background 150ms var(--ease); }
     .nav-link:hover { color: var(--cream); background: rgba(246,243,238,.06); }
     .nav-link[aria-current="true"] { color: var(--cream); }
@@ -1120,6 +1130,25 @@ function Header({ playing, toggle }) {
 }
 
 /* ─── Hero ────────────────────────────────────────────────────────────────── */
+/* ─── Comunicado oficial (Radio La Frontera) ──────────────────────────────── */
+// Bloque destacado sobre el hero. La nota completa es una página estática:
+// public/comunicado-radio-la-frontera.html. Para retirarlo de la portada basta
+// con quitar <ComunicadoFrontera /> de AppInner.
+function ComunicadoFrontera() {
+  return (
+    <a className="comunicado" href="/comunicado-radio-la-frontera" aria-label="Comunicado oficial: Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora. Leer comunicado completo">
+      <div className="container comunicado-in">
+        <img className="comunicado-foto" src="/comunicado/portada.jpg" width="392" height="490" alt="Gabinetes de equipos abiertos y desarmados en la planta transmisora de Radio La Frontera" decoding="async" />
+        <div>
+          <p className="comunicado-rotulo">Comunicado oficial</p>
+          <p className="comunicado-titulo">Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora</p>
+          <span className="comunicado-cta">Leer comunicado completo →</span>
+        </div>
+      </div>
+    </a>
+  );
+}
+
 function Hero({ playing, toggle, latest, portada }) {
   const { programs: PROGRAMS } = useSiteContent();
   useMinuteTick(); // re-render cada minuto para actualizar el programa al aire
@@ -2866,6 +2895,7 @@ function AppInner() {
       <GlobalStyles />
       <Header playing={araucanaPlaying} toggle={toggleAraucana} />
       <main id="contenido" style={{ paddingBottom: 72 }}>
+        <ComunicadoFrontera />
         <Hero playing={araucanaPlaying} toggle={toggleAraucana} latest={yt.episodes[0]} portada={portada} />
         <WeatherTicker />
         <FondoSection data={yt} onPlay={openVideo} />

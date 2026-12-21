@@ -1,8 +1,9 @@
 """Medios del comunicado de Radio La Frontera (/comunicado-radio-la-frontera).
 
-Saca del video real (comunicado/registro-original.mp4) los cuadros más nítidos,
-el póster, la miniatura de la portada y la imagen social 1200×630. No retoca
-nada: sólo elige cuadros, recorta y escala. Correr con el entorno del podcast:
+Prepara las fotos reales (comunicado/originales/) y saca del video real
+(comunicado/registro-original.mp4) los cuadros más nítidos, el póster, la
+miniatura de la portada y la imagen social 1200×630. No retoca nada: sólo
+elige, recorta y escala. Correr con el entorno del podcast:
 
     ~/.venvs/podcast/bin/python scripts/comunicado-medios.py
 """
@@ -19,12 +20,12 @@ SALIDA = RAIZ / "public" / "comunicado"
 
 # (nombre, desde s, hasta s): en cada ventana se queda el cuadro más nítido.
 VENTANAS = [
-    ("cuadro-01", 10.0, 12.6),   # gabinetes abiertos
-    ("cuadro-02", 3.4, 4.6),     # gabinete azul y cajas
-    ("cuadro-03", 17.6, 19.0),   # gabinetes, vista lateral
-    ("cuadro-04", 19.2, 20.4),   # piso con restos
-    ("cuadro-05", 1.9, 3.2),     # entrada
-    ("cuadro-06", 29.0, 31.6),   # puerta exterior
+    ("cuadro-01", 11.2, 11.4),   # gabinetes abiertos, de frente (póster, portada e imagen social)
+    ("cuadro-02", 11.9, 12.2),   # tres gabinetes abiertos
+    ("cuadro-03", 18.8, 18.9),   # gabinetes y restos en el piso
+    ("cuadro-04", 18.3, 18.5),   # interior de los gabinetes, de cerca
+    ("cuadro-05", 19.3, 19.45),  # gabinete y restos en el piso
+    ("cuadro-06", 13.4, 13.7),   # conducto desprendido
 ]
 
 
@@ -51,21 +52,29 @@ def fuente(nombre, tam):
     return ImageFont.truetype(f"/System/Library/Fonts/Supplemental/{nombre}.ttf", tam)
 
 
-def imagen_social(cuadro):
-    """1200×630: el cuadro real, sin deformar, junto al titular."""
+FOTOS = RAIZ / "comunicado" / "originales"
+
+
+def foto(nombre):
+    """Foto real tal como llegó (WhatsApp ya le quita los metadatos); se
+    vuelve a guardar sin EXIF por si alguna trae ubicación."""
+    return Image.open(FOTOS / nombre).convert("RGB")
+
+
+def imagen_social(sala):
+    """1200×630: la foto real de la sala, sin deformar, junto al titular."""
     lienzo = Image.new("RGB", (1200, 630), "#1C1A19")
-    ancho, alto = 440, 630
-    tramo = round(cuadro.width * alto / ancho)          # alto del recorte en el cuadro
-    arriba = round((cuadro.height - tramo) * 0.12)
-    recorte = cuadro.crop((0, arriba, cuadro.width, arriba + tramo))
-    lienzo.paste(recorte.resize((ancho, alto), Image.LANCZOS), (1200 - ancho, 0))
+    ancho, alto = 520, 630
+    esc = sala.resize((round(sala.width * alto / sala.height), alto), Image.LANCZOS)
+    x0 = round(esc.width * 0.535 - ancho / 2)          # centrado en el gabinete
+    lienzo.paste(esc.crop((x0, 0, x0 + ancho, alto)), (1200 - ancho, 0))
     d = ImageDraw.Draw(lienzo)
-    x = 64
+    x = 56
     d.rectangle([x, 84, x + 56, 88], fill="#C8372D")
     d.text((x, 108), "COMUNICADO OFICIAL", font=fuente("Arial Bold", 25), fill="#E0584E")
     y = 168
     for linea in ["Radio La Frontera", "queda fuera del aire", "tras el robo y", "destrucción de su", "planta transmisora"]:
-        d.text((x, y), linea, font=fuente("Georgia Bold", 59), fill="#F7F3EC")
+        d.text((x, y), linea, font=fuente("Georgia Bold", 57), fill="#F7F3EC")
         y += 70
     d.text((x, 560), "Radio La Frontera 1110 AM · Temuco, La Araucanía", font=fuente("Arial", 23), fill="#B9B2A8")
     return lienzo
@@ -77,14 +86,16 @@ def main():
     for n, (s, img, t) in cuadros.items():
         img.save(SALIDA / f"{n}.jpg", quality=90, optimize=True, progressive=True)
         print(f"{n}: t={t:.2f}s nitidez={s:.0f} {img.size}")
-    principal = cuadros["cuadro-01"][1]
-    principal.save(SALIDA / "poster.jpg", quality=90, optimize=True, progressive=True)
-    # Miniatura de la portada: franja central del cuadro, 4:5.
-    w, h = principal.size
-    alto = round(w * 5 / 4)
-    arriba = round((h - alto) * 0.42)
-    principal.crop((0, arriba, w, arriba + alto)).save(SALIDA / "portada.jpg", quality=90, optimize=True)
-    imagen_social(principal).save(SALIDA / "og.jpg", quality=88, optimize=True)
+    cuadros["cuadro-01"][1].save(SALIDA / "poster.jpg", quality=90, optimize=True, progressive=True)
+
+    sala = foto("interior-sala.jpeg")
+    sala.save(SALIDA / "sala-1600.jpg", quality=84, optimize=True, progressive=True)
+    sala.resize((900, round(sala.height * 900 / sala.width)), Image.LANCZOS).save(SALIDA / "sala-900.jpg", quality=82, optimize=True, progressive=True)
+    foto("interior-gabinetes.jpeg").save(SALIDA / "gabinetes.jpg", quality=84, optimize=True, progressive=True)
+    foto("torre.jpeg").save(SALIDA / "torre.jpg", quality=84, optimize=True, progressive=True)
+    # Miniatura de la portada del sitio: recorte 4:5 en torno al gabinete.
+    sala.crop((500, 150, 1220, 1050)).resize((480, 600), Image.LANCZOS).save(SALIDA / "portada.jpg", quality=86, optimize=True)
+    imagen_social(sala).save(SALIDA / "og.jpg", quality=88, optimize=True)
     shutil.copyfile(ORIGEN, SALIDA / "registro-planta.mp4")
     print("listo:", sorted(p.name for p in SALIDA.iterdir()))
 

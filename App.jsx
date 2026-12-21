@@ -1138,7 +1138,7 @@ function ComunicadoFrontera() {
   return (
     <a className="comunicado" href="/comunicado-radio-la-frontera" aria-label="Comunicado oficial: Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora. Leer comunicado completo">
       <div className="container comunicado-in">
-        <img className="comunicado-foto" src="/comunicado/portada.jpg" width="392" height="490" alt="Gabinetes de equipos abiertos y desarmados en la planta transmisora de Radio La Frontera" decoding="async" />
+        <img className="comunicado-foto" src="/comunicado/portada.jpg" alt="Sala de equipos de la planta transmisora de Radio La Frontera tras el hecho" width="480" height="600" decoding="async" />
         <div>
           <p className="comunicado-rotulo">Comunicado oficial</p>
           <p className="comunicado-titulo">Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora</p>

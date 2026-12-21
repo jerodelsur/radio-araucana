@@ -34,7 +34,7 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Comunicado oficial de Radio La Frontera, junto a una imagen de los gabinetes de equipos abiertos y desarmados en su planta transmisora" />
+    <meta property="og:image:alt" content="Comunicado oficial de Radio La Frontera, junto a una fotografía de la sala de equipos de su planta transmisora tras el hecho" />
     <meta property="article:published_time" content="2026-12-21" />
     <meta property="article:modified_time" content="2026-12-21" />
     <meta property="article:author" content="Dirección de Radio La Frontera" />
@@ -45,7 +45,7 @@
     <meta name="twitter:title" content="Radio La Frontera queda fuera del aire tras el robo y destrucción de su planta transmisora" />
     <meta name="twitter:description" content="Comunicado oficial. Tras más de 87 años acompañando a La Araucanía, nuestra emisora enfrenta uno de los momentos más difíciles de su historia." />
     <meta name="twitter:image" content="https://radioaraucana.cl/comunicado/og.jpg" />
-    <meta name="twitter:image:alt" content="Comunicado oficial de Radio La Frontera, junto a una imagen de los gabinetes de equipos abiertos y desarmados en su planta transmisora" />
+    <meta name="twitter:image:alt" content="Comunicado oficial de Radio La Frontera, junto a una fotografía de la sala de equipos de su planta transmisora tras el hecho" />
 
     <!-- ─── Iconos ────────────────────────────────────────────────────────── -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -75,7 +75,7 @@
       "dateModified": "2026-12-21",
       "image": [
         "https://radioaraucana.cl/comunicado/og.jpg",
-        "https://radioaraucana.cl/comunicado/cuadro-01.jpg"
+        "https://radioaraucana.cl/comunicado/sala-1600.jpg"
       ],
       "author": {
         "@type": "Organization",
@@ -166,6 +166,13 @@
         .registro { margin: 0; }
       }
 
+      .principal { margin: clamp(36px, 5vw, 60px) calc(var(--margen) * -1); }
+      .principal img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 38%; background: #0f0e0d; }
+      .principal figcaption { padding: 0 var(--margen); }
+      @media (min-width: 600px) { .principal img { aspect-ratio: 3 / 2; } }
+      @media (min-width: 820px) { .principal { margin-left: 0; margin-right: 0; } .principal figcaption { padding: 0; } }
+      @media (min-width: 1220px) { .principal { margin-left: -200px; margin-right: -200px; } }
+
       /* ── Cuerpo ── */
       .cuerpo { padding-bottom: clamp(48px, 7vw, 88px); }
       .cuerpo p { font-size: 19px; line-height: 1.68; margin-bottom: 1.25em; }
@@ -185,7 +192,7 @@
       .tira { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: min(58vw, 240px); gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: var(--margen); padding: 0 var(--margen) 14px; -webkit-overflow-scrolling: touch; }
       .tira li { scroll-snap-align: start; }
       .tira button { display: block; width: 100%; position: relative; overflow: hidden; background: #0f0e0d; }
-      .tira img { width: 100%; height: auto; aspect-ratio: 392 / 848; object-fit: cover; transition: transform .7s var(--ease), opacity .3s; }
+      .tira img { width: 100%; height: 100%; aspect-ratio: 9 / 17; object-fit: cover; transition: transform .7s var(--ease), opacity .3s; }
       .tira button:hover img { transform: scale(1.025); opacity: .92; }
       .tira .num { position: absolute; left: 10px; bottom: 9px; font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: .12em; color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
       @media (min-width: 900px) {
@@ -198,7 +205,7 @@
       .visor .marco { position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; touch-action: pan-y; }
       .visor .barra { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px 10px 20px; font-family: var(--sans); font-size: 13px; letter-spacing: .08em; }
       .visor .foto { display: flex; align-items: center; justify-content: center; min-height: 0; padding: 0 12px; }
-      .visor .foto img { max-height: 100%; max-width: min(100%, 560px); width: auto; height: auto; object-fit: contain; }
+      .visor .foto img { max-height: 100%; max-width: min(100%, 1100px); width: auto; height: auto; object-fit: contain; }
       .visor .pie { padding: 14px 20px 22px; font-family: var(--sans); font-size: 14px; line-height: 1.5; text-align: center; color: rgba(247, 243, 236, .82); min-height: 64px; }
       .visor button { color: #F7F3EC; min-width: 48px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
       .visor button:hover { background: rgba(247, 243, 236, .12); }
@@ -280,7 +287,7 @@
 
             <figure class="registro entra d4">
               <video controls playsinline preload="none" poster="/comunicado/poster.jpg" width="392" height="848" aria-label="Registro en video del interior de la planta transmisora de Radio La Frontera tras el robo">
-                <source src="/comunicado/registro-planta.mp4" type="video/mp4" />
+              <source src="/comunicado/registro-planta.mp4" type="video/mp4" />
               </video>
               <figcaption>Registro en video del interior de la planta transmisora de Radio La Frontera tras el hecho. Imágenes de la emisora.</figcaption>
             </figure>
@@ -291,6 +298,11 @@
           <p class="entrada">Informamos a nuestros auditores, colaboradores, auspiciadores y a la comunidad de La Araucanía que Radio La Frontera ha sido víctima de un grave hecho delictual que ha provocado la interrupción total de nuestras transmisiones en amplitud modulada (AM).</p>
           <p>Desconocidos ingresaron a nuestra planta transmisora, sustrajeron la totalidad de nuestros transmisores, cortaron el cableado y provocaron graves daños en las instalaciones y en los equipos que permanecieron en el lugar.</p>
           <p>La magnitud de la destrucción, los numerosos rayados y los daños ocasionados a elementos que no fueron sustraídos nos generan una profunda preocupación respecto de las circunstancias y motivaciones de estos hechos, las que esperamos sean esclarecidas por las autoridades competentes.</p>
+
+          <figure class="principal">
+            <img src="/comunicado/sala-1600.jpg" srcset="/comunicado/sala-900.jpg 900w, /comunicado/sala-1600.jpg 1600w" sizes="(min-width: 1220px) 1120px, (min-width: 820px) 720px, 100vw" width="1600" height="1200" loading="lazy" decoding="async" alt="Sala de equipos de la planta transmisora: un gabinete abierto, con sus tarjetas y cableado a la vista, rodeado de cajas y restos en el piso" />
+            <figcaption>La sala de equipos de la planta transmisora de Radio La Frontera tras el hecho. Fotografía de la emisora.</figcaption>
+          </figure>
 
           <blockquote class="cita">
             <p>«Lo que no se llevaron, lo destruyeron».</p>
@@ -304,15 +316,15 @@
         <section class="galeria" aria-labelledby="galeria-titulo">
           <header class="ancho">
             <h2 id="galeria-titulo">Registro del lugar</h2>
-            <p>Cuadros del video grabado en la planta. Toca una imagen para ampliarla.</p>
+            <p>Fotografías y cuadros del video tomados en la planta. Toca una imagen para ampliarla.</p>
           </header>
           <ul class="tira" id="tira">
-            <li><button type="button" data-foto="0" aria-label="Ampliar imagen 1 de 6"><img src="/comunicado/cuadro-01.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Gabinetes de equipos abiertos, con el interior desarmado y cables sueltos" data-pie="Gabinetes de equipos abiertos, con el interior desarmado y cables sueltos." /><span class="num" aria-hidden="true">01</span></button></li>
-            <li><button type="button" data-foto="1" aria-label="Ampliar imagen 2 de 6"><img src="/comunicado/cuadro-03.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Interior de dos gabinetes con cables colgando y restos en el piso" data-pie="El interior de los gabinetes, con cables colgando y restos en el piso." /><span class="num" aria-hidden="true">02</span></button></li>
-            <li><button type="button" data-foto="2" aria-label="Ampliar imagen 3 de 6"><img src="/comunicado/cuadro-04.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Piso de la sala cubierto de restos, junto a un gabinete abierto" data-pie="Restos esparcidos por el piso de la sala de equipos." /><span class="num" aria-hidden="true">03</span></button></li>
-            <li><button type="button" data-foto="3" aria-label="Ampliar imagen 4 de 6"><img src="/comunicado/cuadro-02.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Cajas apiladas frente a un gabinete abierto en la sala de equipos" data-pie="Cajas y un gabinete abierto en la sala de equipos." /><span class="num" aria-hidden="true">04</span></button></li>
-            <li><button type="button" data-foto="4" aria-label="Ampliar imagen 5 de 6"><img src="/comunicado/cuadro-05.jpg" width="392" height="848" loading="lazy" decoding="async" alt="La sala vista desde la entrada, con objetos tirados en el piso" data-pie="La sala vista desde la entrada." /><span class="num" aria-hidden="true">05</span></button></li>
-            <li><button type="button" data-foto="5" aria-label="Ampliar imagen 6 de 6"><img src="/comunicado/cuadro-06.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Puerta de acceso entreabierta y un rayado en el muro exterior" data-pie="La puerta de acceso y uno de los rayados en el muro exterior." /><span class="num" aria-hidden="true">06</span></button></li>
+            <li><button type="button" data-foto="0" aria-label="Ampliar imagen 1 de 6"><img src="/comunicado/gabinetes.jpg" width="899" height="1599" loading="lazy" decoding="async" alt="Tres gabinetes de equipos abiertos y desarmados al fondo de la sala, con cajas y restos en el piso" data-pie="Los gabinetes de equipos, abiertos y desarmados. Fotografía de la emisora." /><span class="num" aria-hidden="true">01</span></button></li>
+            <li><button type="button" data-foto="1" aria-label="Ampliar imagen 2 de 6"><img src="/comunicado/sala-1600.jpg" width="1600" height="1200" loading="lazy" decoding="async" alt="Sala de equipos con un gabinete abierto, cajas y restos en el piso" data-pie="La sala de equipos tras el hecho. Fotografía de la emisora." /><span class="num" aria-hidden="true">02</span></button></li>
+            <li><button type="button" data-foto="2" aria-label="Ampliar imagen 3 de 6"><img src="/comunicado/cuadro-04.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Interior de los gabinetes visto de cerca, con componentes y cables sueltos" data-pie="El interior de los gabinetes, de cerca. Cuadro del registro en video." /><span class="num" aria-hidden="true">03</span></button></li>
+            <li><button type="button" data-foto="3" aria-label="Ampliar imagen 4 de 6"><img src="/comunicado/cuadro-01.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Gabinetes de equipos abiertos, con el interior desarmado y cables sueltos" data-pie="Gabinetes abiertos, con el interior desarmado y cables sueltos. Cuadro del registro en video." /><span class="num" aria-hidden="true">04</span></button></li>
+            <li><button type="button" data-foto="4" aria-label="Ampliar imagen 5 de 6"><img src="/comunicado/cuadro-06.jpg" width="392" height="848" loading="lazy" decoding="async" alt="Un conducto desprendido del muro y una pieza caída en el piso" data-pie="Un conducto desprendido y una pieza caída en el piso. Cuadro del registro en video." /><span class="num" aria-hidden="true">05</span></button></li>
+            <li><button type="button" data-foto="5" aria-label="Ampliar imagen 6 de 6"><img src="/comunicado/torre.jpg" width="899" height="1599" loading="lazy" decoding="async" alt="La torre de transmisión de Radio La Frontera contra el cielo nublado" data-pie="La torre de transmisión de Radio La Frontera. Fotografía de la emisora." /><span class="num" aria-hidden="true">06</span></button></li>
           </ul>
         </section>
 

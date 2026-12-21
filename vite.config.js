@@ -19,6 +19,9 @@ const devRewrites = () => ({
       } else if (url === '/cotiza' || url.startsWith('/cotiza/') || url.startsWith('/cotiza?')) {
         const qIdx = url.indexOf('?')
         req.url = qIdx >= 0 ? `/cotiza.html${url.slice(qIdx)}` : '/cotiza.html'
+      } else if (url === '/comunicado-radio-la-frontera' || url.startsWith('/comunicado-radio-la-frontera?')) {
+        // Página estática de public/: en Vercel la sirve cleanUrls.
+        req.url = '/comunicado-radio-la-frontera.html'
       } else if (url === '/contacto' || url.startsWith('/contacto?')) {
         const qIdx = url.indexOf('?')
         req.url = qIdx >= 0 ? `/contacto.html${url.slice(qIdx)}` : '/contacto.html'

@@ -145,13 +145,15 @@ const GlobalStyles = () => (
 
     /* Comunicado oficial de Radio La Frontera: bloque sobrio arriba del hero. */
     .comunicado { display: block; background: #121010; border-bottom: 1px solid var(--line); border-top: 3px solid #A8241D; color: var(--cream); text-decoration: none; }
-    .comunicado-in { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 16px; align-items: center; padding-top: 16px; padding-bottom: 16px; }
-    .comunicado-foto { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-    .comunicado-rotulo { font-weight: 700; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #F0766B; }
-    .comunicado-titulo { font-weight: 800; font-size: clamp(17px, 2.5vw, 30px); line-height: 1.14; letter-spacing: -0.015em; margin: 6px 0 8px; text-wrap: balance; }
-    .comunicado-cta { font-weight: 700; font-size: 14px; color: var(--cream); text-decoration: underline; text-decoration-color: rgba(246,243,238,.4); text-underline-offset: 4px; }
-    .comunicado:hover .comunicado-cta { text-decoration-color: #F0766B; }
-    @media (min-width: 768px) { .comunicado-in { grid-template-columns: 132px minmax(0, 1fr); gap: 28px; padding-top: 22px; padding-bottom: 22px; } .comunicado-rotulo { font-size: 12px; } }
+    .comunicado-in { display: grid; gap: 16px; align-items: center; padding-top: 18px; padding-bottom: 24px; }
+    .comunicado-foto { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: #0b0a09; }
+    .comunicado-rotulo { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #F0766B; }
+    .comunicado-rotulo::before { content: ""; width: 34px; height: 3px; background: #F0766B; }
+    .comunicado-titulo { font-weight: 800; font-size: clamp(25px, 3.5vw, 46px); line-height: 1.08; letter-spacing: -0.02em; margin: 10px 0 12px; text-wrap: balance; }
+    .comunicado-bajada { font-size: clamp(15px, 1.4vw, 18px); line-height: 1.5; color: var(--cream-70, rgba(246,243,238,.72)); max-width: 46ch; margin: 0 0 16px; }
+    .comunicado-cta { display: inline-block; font-weight: 700; font-size: 15px; color: #fff; background: #A8241D; padding: 12px 20px; border-radius: 999px; transition: background-color .15s ease; }
+    .comunicado:hover .comunicado-cta { background: #C22E26; }
+    @media (min-width: 768px) { .comunicado-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 4vw, 56px); padding-top: 32px; padding-bottom: 36px; } .comunicado-foto { aspect-ratio: 3 / 2; } .comunicado-rotulo { font-size: 12px; } }
     .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--cream-70); text-decoration: none; transition: color 150ms var(--ease), background 150ms var(--ease); }
     .nav-link:hover { color: var(--cream); background: rgba(246,243,238,.06); }
     .nav-link[aria-current="true"] { color: var(--cream); }
@@ -1131,17 +1133,18 @@ function Header({ playing, toggle }) {
 
 /* ─── Hero ────────────────────────────────────────────────────────────────── */
 /* ─── Comunicado oficial (Radio La Frontera) ──────────────────────────────── */
-// Bloque destacado sobre el hero. La nota completa es una página estática:
+// Noticia destacada sobre el hero. La nota completa es una página estática:
 // public/comunicado-radio-la-frontera.html. Para retirarlo de la portada basta
 // con quitar <ComunicadoFrontera /> de AppInner.
 function ComunicadoFrontera() {
   return (
     <a className="comunicado" href="/comunicado-radio-la-frontera" aria-label="Comunicado oficial: Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora. Leer comunicado completo">
       <div className="container comunicado-in">
-        <img className="comunicado-foto" src="/comunicado/portada.jpg" alt="Sala de equipos de la planta transmisora de Radio La Frontera tras el hecho" width="480" height="600" decoding="async" />
+        <img className="comunicado-foto" src="/comunicado/gabinetes-ancha.jpg" alt="Gabinetes de equipos abiertos y desarmados en la planta transmisora de Radio La Frontera" width="899" height="674" decoding="async" />
         <div>
           <p className="comunicado-rotulo">Comunicado oficial</p>
           <p className="comunicado-titulo">Radio La Frontera queda fuera del aire tras la destrucción de su planta transmisora</p>
+          <p className="comunicado-bajada">Desconocidos ingresaron a la planta, sustrajeron equipos y el transformador, cortaron el cableado y dañaron gravemente lo que quedó en el lugar.</p>
           <span className="comunicado-cta">Leer comunicado completo →</span>
         </div>
       </div>

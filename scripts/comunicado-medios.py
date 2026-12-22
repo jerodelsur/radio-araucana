@@ -73,7 +73,7 @@ def imagen_social(sala):
     d.rectangle([x, 84, x + 56, 88], fill="#C8372D")
     d.text((x, 108), "COMUNICADO OFICIAL", font=fuente("Arial Bold", 25), fill="#E0584E")
     y = 168
-    for linea in ["Radio La Frontera", "queda fuera del aire", "tras el robo y", "destrucción de su", "planta transmisora"]:
+    for linea in ["Radio La Frontera", "sufre el robo y", "la destrucción", "de su planta", "transmisora"]:
         d.text((x, y), linea, font=fuente("Georgia Bold", 57), fill="#F7F3EC")
         y += 70
     d.text((x, 560), "Radio La Frontera 1110 AM · Temuco, La Araucanía", font=fuente("Arial", 23), fill="#B9B2A8")

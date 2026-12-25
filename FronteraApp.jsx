@@ -408,7 +408,7 @@ function ExtractosCTA() {
               marginBottom: 18,
             })}
           >
-            Difunde tu extracto legal en Radio La Frontera
+            Difunde tu extracto legal en Radio Araucana 95.9 FM
           </h2>
           <p
             style={K({
@@ -421,8 +421,9 @@ function ExtractosCTA() {
           >
             Cotiza online tu aviso radial para trámites de la DGA (derechos de
             aprovechamiento de aguas), DIA al SEIA y otras publicaciones administrativas.
-            Pagas, agendamos la fecha y al día siguiente recibes el certificado
-            de difusión por email.
+            Pagas, agendamos la fecha y al día hábil siguiente recibes el certificado
+            de difusión por email. Radio La Frontera 1110 AM no está transmitiendo,
+            por eso los extractos se emiten por Radio Araucana 95.9 FM.
           </p>
           <a
             href="/frontera/extractos"
@@ -454,7 +455,7 @@ function ExtractosCTA() {
               lineHeight: 1.6,
             })}
           >
-            Cumplimos con la Resolución DGA Nº 1.235 de 2015.
+            Una difusión por extracto, según la Resolución DGA (exenta) Nº 3.183 de 2026.
             <br />
             Difusión los días 1 o 15 de cada mes (o día hábil siguiente si cae domingo o festivo).
           </div>
@@ -474,8 +475,8 @@ function ExtractosCTA() {
           <ol style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
             {[
               { n: "1", t: "Pega el texto del extracto", d: "Te calculamos las líneas y el monto en vivo." },
-              { n: "2", t: "Elige fecha y paga online", d: "Días 1 o 15 del mes. Pago seguro vía Flow.cl." },
-              { n: "3", t: "Recibe el certificado", d: "Al día siguiente de la difusión, por email." },
+              { n: "2", t: "Elige fecha y paga", d: "Días 1 o 15 del mes. Pago por transferencia." },
+              { n: "3", t: "Recibe el certificado", d: "Al día hábil siguiente de la difusión, por email." },
             ].map((step) => (
               <li key={step.n} style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
                 <span

@@ -22,6 +22,7 @@ import { sendEmail, isMailerConfigured, adminRecipients } from "./_lib/mailer.js
 import { clientOrderEmail, adminOrderNotificationEmail } from "./_lib/email-templates.js";
 import { calculatePriceCLP, exceedsMaxLines, DEFAULT_TARIFF } from "../../src/extractos/lib/pricing.js";
 import { withMandatoryTitle } from "../../src/extractos/lib/extract-text.js";
+import { ACEPTACION_TEXTO, AVISO_VERSION, EMISORA } from "../../src/extractos/lib/emisora.js";
 import { resolveBroadcastDate } from "../../src/extractos/lib/broadcast-date.js";
 
 export const config = { runtime: "nodejs" };
@@ -108,6 +109,14 @@ export default async function handler(req, res) {
     });
   }
 
+  // Constancia de lo que aceptó el cliente. Va en las notas de la orden y en los
+  // dos correos (cliente y radio), con fecha y hora de Chile.
+  const acceptance = {
+    text: ACEPTACION_TEXTO,
+    version: AVISO_VERSION,
+    at: new Date().toLocaleString("es-CL", { timeZone: "America/Santiago", dateStyle: "long", timeStyle: "short" }),
+  };
+
   const totalCLP = computedExtracts.reduce((s, e) => s + e.amountCLP, 0);
   const first = computedExtracts[0];
 
@@ -141,13 +150,16 @@ export default async function handler(req, res) {
       billing_address: input.billingAddress,
       billing_giro: input.billingGiro,
       billing_email: input.billingEmail,
+      admin_notes:
+        `[Automático] Aceptación del cliente el ${acceptance.at} (aviso versión ${acceptance.version}): ` +
+        `«${acceptance.text}»`,
     })
     .select("*")
     .single();
 
   if (error) {
     console.error("[/api/extractos/orders] insert order error:", error);
-    return respondOrderNotSaved(res, error, input, computedExtracts, totalCLP);
+    return respondOrderNotSaved(res, error, input, computedExtracts, totalCLP, acceptance);
   }
 
   // Insertamos los N extractos hijos. Si alguno falla, borramos la orden y devolvemos error.
@@ -182,7 +194,7 @@ export default async function handler(req, res) {
         delErr.message
       );
     }
-    return respondOrderNotSaved(res, exErr, input, computedExtracts, totalCLP);
+    return respondOrderNotSaved(res, exErr, input, computedExtracts, totalCLP, acceptance);
   }
 
   // Disparar emails en paralelo. Errores se loguean pero no rompen la respuesta:
@@ -195,11 +207,12 @@ export default async function handler(req, res) {
   const dashboardUrl = `${baseUrl}/frontera/extractos/admin/orden/${encodeURIComponent(order.order_number)}`;
 
   if (isMailerConfigured()) {
-    const clientMsg = clientOrderEmail({ order, extracts: insertedExtracts, settings });
-    const adminMsg = adminOrderNotificationEmail({ order, extracts: insertedExtracts, settings, dashboardUrl });
+    const clientMsg = clientOrderEmail({ order, extracts: insertedExtracts, settings, acceptance });
+    const adminMsg = adminOrderNotificationEmail({ order, extracts: insertedExtracts, settings, dashboardUrl, acceptance });
 
     const [clientResult, adminResult] = await Promise.allSettled([
       sendEmail({
+        fromName: `${EMISORA} — Extractos`,
         to: order.client_email,
         subject: clientMsg.subject,
         html: clientMsg.html,
@@ -207,6 +220,7 @@ export default async function handler(req, res) {
         replyTo: process.env.GMAIL_USER || SUPPORT_EMAIL,
       }),
       sendEmail({
+        fromName: `${EMISORA} — Extractos`,
         to: adminRecipients(),
         subject: adminMsg.subject,
         html: adminMsg.html,
@@ -238,7 +252,7 @@ export default async function handler(req, res) {
 // Supabase, así que mandamos al equipo todos los datos ya calculados para
 // procesar a mano. El cliente recibe un mensaje honesto según si el rescate
 // funcionó o no.
-async function respondOrderNotSaved(res, dbError, input, computedExtracts, totalCLP) {
+async function respondOrderNotSaved(res, dbError, input, computedExtracts, totalCLP, acceptance) {
   let rescued = false;
   if (isMailerConfigured()) {
     try {
@@ -252,6 +266,7 @@ async function respondOrderNotSaved(res, dbError, input, computedExtracts, total
         input.clientOrganization ? `Organización: ${input.clientOrganization}` : null,
         `Facturación: ${input.billingLegalName} · RUT ${input.billingRUT} · Giro: ${input.billingGiro}`,
         `Dirección: ${input.billingAddress} · Email facturación: ${input.billingEmail}`,
+        `Aceptación de la emisora (${acceptance.at}, aviso ${acceptance.version}): «${acceptance.text}»`,
         `TOTAL: $${fmtCLP(totalCLP)} CLP · ${computedExtracts.length} extracto(s)`,
         "",
         ...computedExtracts.flatMap((e) => [
@@ -264,6 +279,7 @@ async function respondOrderNotSaved(res, dbError, input, computedExtracts, total
       ].filter((l) => l !== null);
 
       const result = await sendEmail({
+        fromName: `${EMISORA} — Extractos`,
         to: adminRecipients(),
         subject: `⚠️ Orden NO guardada (BD no disponible) — ${input.clientName}`,
         text: lines.join("\n"),

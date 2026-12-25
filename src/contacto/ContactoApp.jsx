@@ -27,7 +27,7 @@ const TEMAS = [
     icon: "📜",
     sugerencia: {
       titulo: "Tenemos un sistema dedicado",
-      texto: "Los extractos legales se cotizan y pagan online en nuestro sistema de Radio La Frontera 1110 AM.",
+      texto: "Los extractos legales se cotizan y pagan online en nuestro sistema y se difunden por Radio Araucana 95.9 FM.",
       cta: { label: "Ir a extractos →", href: "/frontera/extractos" },
     },
   },

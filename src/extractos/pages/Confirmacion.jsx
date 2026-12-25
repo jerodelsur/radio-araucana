@@ -1,12 +1,18 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { T, FONTS } from "../theme.js";
 import { Card, Button, Badge } from "../components/ui.jsx";
+import { AVISO_TITULO, AVISO_SITUACION, AVISO_DIFUSION, AVISO_COBERTURA, COMUNICADO_PATH } from "../lib/emisora.js";
 import { useSettings } from "../lib/settings-store.js";
 
 export default function Confirmacion() {
   const { orderNumber } = useParams();
   const settings = useSettings();
+
+  // Se llega desde el botón del cotizador, con la página ya desplazada: sin esto
+  // el cliente no ve el N° de orden ni el aviso de la emisora.
+  useEffect(() => { window.scrollTo(0, 0); }, []);
+
   const adminEmail = settings.radio_email_administration || "extractos@araucanayfrontera.cl";
   const supportEmail = settings.radio_email_secretary || "extractos@araucanayfrontera.cl";
   const bankName = settings.radio_bank_name || "Banco Santander";
@@ -50,6 +56,28 @@ export default function Confirmacion() {
             <div className="mono" style={{ fontSize: 28, color: T.greenDark, fontWeight: 600, marginTop: 4 }}>
               {orderNumber ?? "RLF-XXXX-XXXX"}
             </div>
+          </div>
+
+          <div
+            style={{
+              border: `2px solid ${T.greenDark}`,
+              borderRadius: 8,
+              padding: "16px 18px",
+              marginBottom: 24,
+              fontSize: 14,
+              lineHeight: 1.6,
+              color: T.ink,
+            }}
+          >
+            <h2 className="display" style={{ fontSize: 18, color: T.greenDark, marginBottom: 6, fontWeight: 600 }}>
+              {AVISO_TITULO}
+            </h2>
+            <p style={{ marginBottom: 8 }}>
+              {AVISO_SITUACION}{" "}
+              <a href={COMUNICADO_PATH} target="_blank" rel="noopener" style={{ color: T.greenDark, textDecoration: "underline" }}>Leer el comunicado</a>
+            </p>
+            <p style={{ marginBottom: 8 }}>{AVISO_DIFUSION}</p>
+            <p>{AVISO_COBERTURA}</p>
           </div>
 
           <h2 className="display" style={{ fontSize: 18, color: T.greenDark, marginBottom: 10, fontWeight: 500 }}>

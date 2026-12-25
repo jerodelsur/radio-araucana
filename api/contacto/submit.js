@@ -22,7 +22,7 @@ const RUTEO_DEFAULT = {
     // visible al cliente legal para que reconozca el producto.
     to: ["extractos@araucanayfrontera.cl"],
     cc: [],
-    fromName: "Radio La Frontera — Extractos",
+    fromName: "Radio Araucana 95.9 FM — Extractos",
   },
   entrevistas: {
     to: ["entrevistas@araucanayfrontera.cl"],

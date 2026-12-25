@@ -12,6 +12,7 @@
 // — el cliente recibe directamente el certificado + factura que envía la
 // operadora luego de difundir.
 
+import { EMISORA } from "../../../src/extractos/lib/emisora.js";
 import { getSupabaseAdmin, isSupabaseConfigured, isSupabaseUnreachable } from "../_lib/supabase.js";
 import { sendEmail, isMailerConfigured } from "../_lib/mailer.js";
 import {
@@ -119,6 +120,7 @@ export default async function handler(req, res) {
   }
 
   const result = await sendEmail({
+    fromName: `${EMISORA} — Extractos`,
     to: order.client_email,
     subject: msg.subject,
     html: msg.html,

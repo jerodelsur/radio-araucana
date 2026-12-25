@@ -54,16 +54,16 @@ function Header({ adminMode }) {
         }}
       >
         <a
-          href="/frontera"
+          href="/"
           style={{ display: "inline-flex", alignItems: "center", gap: 14, textDecoration: "none" }}
-          aria-label="Volver al sitio de Radio La Frontera"
+          aria-label="Volver al sitio de Radio Araucana"
         >
           <img
-            src="/frontera-logo-white.svg"
-            alt="Radio La Frontera 1110 AM"
-            width="160"
+            src="/araucana-logo-white.svg"
+            alt="Radio Araucana 95.9 FM"
+            width="88"
             height="40"
-            style={{ height: 34, width: "auto", display: "block" }}
+            style={{ height: 40, width: "auto", display: "block" }}
           />
           <span
             style={{
@@ -86,7 +86,7 @@ function Header({ adminMode }) {
               <Link to="/admin/configuracion" style={{ color: T.cream, textDecoration: "none", opacity: 0.9 }}>Configuración</Link>
             </>
           ) : (
-            <a href="/frontera" style={{ color: T.cream, textDecoration: "none", opacity: 0.9 }}>← Volver al sitio</a>
+            <a href="/" style={{ color: T.cream, textDecoration: "none", opacity: 0.9 }}>← Volver al sitio</a>
           )}
         </nav>
       </div>
@@ -124,7 +124,7 @@ function Footer() {
       >
         <div>
           <div className="display" style={{ fontSize: 18, marginBottom: 8 }}>
-            Radio La Frontera<br />AM 1110
+            Radio Araucana<br />95.9 FM
           </div>
           <div style={{ opacity: 0.75 }}>{address}</div>
           {legalName && (
@@ -161,7 +161,7 @@ function Footer() {
           textAlign: "center",
         }}
       >
-        © {new Date().getFullYear()} Radio La Frontera AM 1110 · Todos los derechos reservados
+        © {new Date().getFullYear()} Radio Araucana 95.9 FM · Todos los derechos reservados
       </div>
     </footer>
   );

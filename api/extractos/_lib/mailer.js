@@ -53,7 +53,7 @@ export function getTransporter() {
 
 function fromHeader(overrideName, overrideEmail) {
   const c = smtpConfig();
-  const name = overrideName || process.env.EMAIL_FROM_NAME || "Radio La Frontera — Extractos";
+  const name = overrideName || process.env.EMAIL_FROM_NAME || "Radio Araucana 95.9 FM — Extractos";
   const email = (overrideEmail || c.from || "").trim();
   return `"${name}" <${email}>`;
 }

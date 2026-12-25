@@ -8,6 +8,15 @@ import { useSettings } from "../lib/settings-store.js";
 import { createLineMeter, LINE_COUNTER_FONT_STACK, LINE_COUNTER_WIDTH_CM } from "../lib/line-counter.js";
 import { MANDATORY_TITLE, withMandatoryTitle } from "../lib/extract-text.js";
 import { listUpcomingSlots, formatLongDateCL } from "../lib/broadcast-date.js";
+import {
+  EMISORA,
+  AVISO_TITULO,
+  AVISO_SITUACION,
+  AVISO_DIFUSION,
+  AVISO_COBERTURA,
+  ACEPTACION_TEXTO,
+  COMUNICADO_PATH,
+} from "../lib/emisora.js";
 import { isValidRUT, formatRUT } from "../lib/chilean/rut.js";
 import { searchComunas, findComunaExacta } from "../lib/chilean/regiones.js";
 
@@ -54,6 +63,7 @@ const orderSchema = z.object({
   billingAddress: z.string().trim().min(2, "Domicilio comercial obligatorio").max(300, "Máximo 300 caracteres"),
   billingGiro: z.string().trim().min(2, "Giro obligatorio").max(120, "Máximo 120 caracteres"),
   billingEmail: z.string().email("Email de facturación inválido"),
+  acceptsBroadcaster: z.literal(true, { error: `Marca esta casilla para continuar: la difusión es por ${EMISORA}.` }),
 });
 
 /* ─── Estado del formulario ───────────────────────────────────────────────── */
@@ -85,6 +95,7 @@ const initialState = {
   billingAddress: "",
   billingGiro: "",
   billingEmail: "",
+  acceptsBroadcaster: false,
 };
 
 function reducer(state, action) {
@@ -197,6 +208,7 @@ export default function Cotizador() {
       billingAddress: state.billingAddress,
       billingGiro: state.billingGiro,
       billingEmail: state.billingEmail,
+      acceptsBroadcaster: state.acceptsBroadcaster,
     };
   }, [state, extractMetrics]);
 
@@ -530,6 +542,9 @@ export default function Cotizador() {
           overLimit={anyOverLimit}
           maxLines={maxLines}
           allHaveText={allHaveText}
+          accepted={state.acceptsBroadcaster}
+          acceptError={e("acceptsBroadcaster")}
+          onAccept={(value) => dispatch({ type: "set", field: "acceptsBroadcaster", value })}
         />
       </form>
     </div>
@@ -549,7 +564,7 @@ function Hero() {
     >
       <div style={{ maxWidth: 1180, margin: "0 auto" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-          <Badge tone="accent">Servicio · Radio La Frontera AM 1110</Badge>
+          <Badge tone="accent">Se difunde por {EMISORA}</Badge>
           <Badge tone="warn">Beta · pago por transferencia</Badge>
         </div>
         <h1
@@ -569,6 +584,7 @@ function Hero() {
           publicaciones administrativas. Puedes incluir hasta {MAX_EXTRACTS} extractos
           en una sola cotización (1 factura, certificado por cada uno).
         </p>
+        <AvisoEmisora />
         <p
           style={{
             marginTop: 14,
@@ -587,6 +603,47 @@ function Hero() {
           confirma manualmente en menos de 24 horas hábiles.
         </p>
       </div>
+    </section>
+  );
+}
+
+// Aviso previo a la compra: qué emisora difunde y por qué no es La Frontera.
+function AvisoEmisora() {
+  return (
+    <section
+      aria-labelledby="aviso-emisora"
+      style={{
+        marginTop: 18,
+        padding: "18px 20px",
+        background: "#fff",
+        border: `2px solid ${T.greenDark}`,
+        borderRadius: 10,
+        maxWidth: 760,
+        fontSize: 15,
+        lineHeight: 1.6,
+        color: T.ink,
+      }}
+    >
+      <h2
+        id="aviso-emisora"
+        className="display"
+        style={{ fontSize: 20, lineHeight: 1.25, color: T.greenDark, fontWeight: 600, marginBottom: 8 }}
+      >
+        {AVISO_TITULO}
+      </h2>
+      <p style={{ marginBottom: 10 }}>
+        {AVISO_SITUACION}{" "}
+        <a href={COMUNICADO_PATH} target="_blank" rel="noopener" style={{ color: T.greenDark, textDecoration: "underline" }}>
+          Leer el comunicado
+        </a>
+      </p>
+      <p style={{ marginBottom: 10 }}>{AVISO_DIFUSION}</p>
+      <p>
+        {AVISO_COBERTURA}{" "}
+        <a href="mailto:extractos@araucanayfrontera.cl" style={{ color: T.greenDark, textDecoration: "underline", overflowWrap: "anywhere" }}>
+          extractos@araucanayfrontera.cl
+        </a>
+      </p>
     </section>
   );
 }
@@ -865,7 +922,7 @@ function ExtractCard({
   );
 }
 
-function Resumen({ extracts, metrics, totalCLP, onSubmit, formValid, submitState, overLimit, maxLines, allHaveText }) {
+function Resumen({ extracts, metrics, totalCLP, onSubmit, formValid, submitState, overLimit, maxLines, allHaveText, accepted, acceptError, onAccept }) {
   return (
     <aside
       className="resumen-sticky"
@@ -884,6 +941,7 @@ function Resumen({ extracts, metrics, totalCLP, onSubmit, formValid, submitState
         </div>
 
         <ResumenRow label="Extractos" value={`${extracts.length}`} mono />
+        <ResumenRow label="Emisora" value={EMISORA} />
         <ResumenRow
           label="Total (IVA incl.)"
           value={overLimit ? "Cotizar aparte" : allHaveText ? formatCLP(totalCLP) : "—"}
@@ -923,6 +981,37 @@ function Resumen({ extracts, metrics, totalCLP, onSubmit, formValid, submitState
         </div>
 
         <div style={{ marginTop: 20, display: "flex", flexDirection: "column", gap: 10 }}>
+          <label
+            data-field="acceptsBroadcaster"
+            style={{
+              display: "flex",
+              gap: 10,
+              alignItems: "flex-start",
+              fontSize: 13,
+              lineHeight: 1.5,
+              color: T.ink,
+              cursor: "pointer",
+              padding: "12px 14px",
+              borderRadius: 8,
+              background: T.cream,
+              border: `1px solid ${acceptError ? T.danger : T.border}`,
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={accepted}
+              onChange={(ev) => onAccept(ev.target.checked)}
+              aria-invalid={!!acceptError}
+              aria-describedby={acceptError ? "acepta-emisora-error" : undefined}
+              style={{ width: 18, height: 18, marginTop: 1, flexShrink: 0, accentColor: T.greenDark }}
+            />
+            <span>{ACEPTACION_TEXTO}</span>
+          </label>
+          {acceptError && (
+            <p id="acepta-emisora-error" role="alert" style={{ fontSize: 12.5, color: T.danger, lineHeight: 1.5 }}>
+              {acceptError}
+            </p>
+          )}
           <Button
             type="submit"
             variant="primary"
@@ -944,7 +1033,7 @@ function Resumen({ extracts, metrics, totalCLP, onSubmit, formValid, submitState
           </p>
           {!formValid && allHaveText && !overLimit && submitState?.status !== "submitting" && !submitState?.message && (
             <p style={{ fontSize: 11.5, color: T.warn, textAlign: "center" }}>
-              Completa los datos del trámite, cliente y facturación.
+              Completa los datos que faltan y marca la aceptación de la emisora.
             </p>
           )}
           {submitState?.message && (

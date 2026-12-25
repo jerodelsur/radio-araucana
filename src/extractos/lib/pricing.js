@@ -1,4 +1,4 @@
-// Tarifa de extractos radiales — Radio La Frontera AM 1110.
+// Tarifa de extractos radiales (hoy se difunden por Radio Araucana 95.9 FM, ver emisora.js).
 // Confirmada con la operadora (Bertha Cabral) el 2026-05-15.
 // Todos los montos en CLP, IVA incluido.
 //

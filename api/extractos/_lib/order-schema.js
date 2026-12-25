@@ -9,6 +9,7 @@
 // facturación se completan una sola vez.
 
 import { z } from "zod";
+import { EMISORA } from "../../../src/extractos/lib/emisora.js";
 import { isValidRUT } from "../../../src/extractos/lib/chilean/rut.js";
 
 export const extractInputSchema = z.object({
@@ -34,4 +35,8 @@ export const createOrderInputSchema = z.object({
   billingAddress: z.string().trim().min(2, "Domicilio obligatorio").max(300),
   billingGiro: z.string().trim().min(2, "Giro obligatorio").max(120),
   billingEmail: z.string().email("Email de facturación inválido"),
+  // Sin esta aceptación no hay orden: el cliente sabe qué emisora difunde.
+  acceptsBroadcaster: z.literal(true, {
+    error: `Falta aceptar que la difusión es por ${EMISORA}. Si no ves la casilla, recarga la página.`,
+  }),
 });

@@ -6,6 +6,15 @@
 //   - extracts: array de public.order_extracts (los 1..20 extractos del bundle)
 //   - settings: blob { radio_legal_name, radio_bank_name, ... } leído desde public.settings
 
+import {
+  EMISORA,
+  AVISO_TITULO,
+  AVISO_SITUACION,
+  AVISO_DIFUSION,
+  AVISO_COBERTURA,
+  COMUNICADO_URL,
+} from "../../../src/extractos/lib/emisora.js";
+
 const COLORS = {
   greenDark: "#0d2410",
   greenSoft: "#4ea552",
@@ -66,12 +75,12 @@ function normalizeExtracts(order, extracts) {
  * 1) Email al CLIENTE — confirmación de orden + datos para transferencia
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export function clientOrderEmail({ order, extracts, settings }) {
+export function clientOrderEmail({ order, extracts, settings, acceptance }) {
   const list = normalizeExtracts(order, extracts);
   const bankName    = getStr(settings, "radio_bank_name", "Banco Santander");
   const accountType = getStr(settings, "radio_bank_account_type", "Cuenta Corriente");
   const accountNum  = getStr(settings, "radio_bank_account_number", "0-000-9874438-0");
-  const legalName   = getStr(settings, "radio_legal_name", "Radio La Frontera");
+  const legalName   = getStr(settings, "radio_legal_name", "Sociedad Comercial de Radiodifusión y Publicidad del Sur Limitada");
   const legalRut    = getStr(settings, "radio_legal_rut", "79.966.670-7");
   const supportEmail = getStr(settings, "radio_email_secretary", "extractos@araucanayfrontera.cl");
   const adminEmail   = getStr(settings, "radio_email_administration", "extractos@araucanayfrontera.cl");
@@ -79,7 +88,7 @@ export function clientOrderEmail({ order, extracts, settings }) {
 
   const n = list.length;
   const noun = n === 1 ? "tu extracto" : `tus ${n} extractos`;
-  const subject = `Recibimos tu solicitud — Orden ${order.order_number} (${n} ${n === 1 ? "extracto" : "extractos"}) · Radio La Frontera`;
+  const subject = `Recibimos tu solicitud — Orden ${order.order_number} (${n} ${n === 1 ? "extracto" : "extractos"}) · ${EMISORA}`;
   const amount = fmtCLP(order.amount_clp);
 
   const html = wrap(`
@@ -91,9 +100,11 @@ export function clientOrderEmail({ order, extracts, settings }) {
         Recibimos tu solicitud
       </h1>
       <p style="color:${COLORS.inkSoft};font-size:15px;line-height:1.55;margin:0 0 20px;">
-        Hola ${escapeHtml(order.client_name)}, gracias por preferir Radio La Frontera.
-        Tu solicitud por ${escapeHtml(noun)} quedó registrada.
+        Hola ${escapeHtml(order.client_name)}, gracias por tu solicitud.
+        El pedido por ${escapeHtml(noun)} quedó registrado.
       </p>
+
+      ${avisoEmisoraHtml({ acceptance, conCobertura: true })}
 
       <table cellpadding="0" cellspacing="0" border="0" style="width:100%;background:${COLORS.cream};border:1px dashed ${COLORS.border};border-radius:8px;margin-bottom:22px;">
         <tr><td style="padding:18px 22px;">
@@ -152,8 +163,10 @@ export function clientOrderEmail({ order, extracts, settings }) {
   const text = [
     `RECIBIMOS TU SOLICITUD — ORDEN ${order.order_number}`,
     ``,
-    `Hola ${order.client_name}, gracias por preferir Radio La Frontera.`,
-    `Tu solicitud por ${noun} quedó registrada.`,
+    `Hola ${order.client_name}, gracias por tu solicitud.`,
+    `El pedido por ${noun} quedó registrado.`,
+    ``,
+    ...avisoEmisoraText({ acceptance, conCobertura: true }),
     ``,
     `EXTRACTOS`,
     ...list.map((ex) => extractSummaryLineText(ex)),
@@ -186,7 +199,7 @@ export function clientOrderEmail({ order, extracts, settings }) {
  * 2) Email al ADMIN (Bertha) — alerta de orden nueva
  * ──────────────────────────────────────────────────────────────────────────── */
 
-export function adminOrderNotificationEmail({ order, extracts, settings, dashboardUrl }) {
+export function adminOrderNotificationEmail({ order, extracts, settings, dashboardUrl, acceptance }) {
   const list = normalizeExtracts(order, extracts);
   const n = list.length;
   const subject = `🆕 Nueva orden ${order.order_number} — ${n} ${n === 1 ? "extracto" : "extractos"} · ${fmtCLP(order.amount_clp)}`;
@@ -225,6 +238,13 @@ export function adminOrderNotificationEmail({ order, extracts, settings, dashboa
       <h2 style="font-family:Georgia,serif;font-size:16px;color:${COLORS.greenDark};margin:18px 0 8px;font-weight:500;">${n === 1 ? "Extracto" : `${n} extractos`}</h2>
       ${list.map((ex) => extractAdminCardHtml(ex)).join("")}
 
+      ${acceptance ? `
+        <h2 style="font-family:Georgia,serif;font-size:16px;color:${COLORS.greenDark};margin:18px 0 8px;font-weight:500;">Aceptación de la emisora</h2>
+        <p style="color:${COLORS.ink};font-size:13px;line-height:1.55;margin:0 0 14px;">
+          ${escapeHtml(acceptance.at)} (aviso versión ${escapeHtml(acceptance.version)}): «${escapeHtml(acceptance.text)}»
+        </p>
+      ` : ""}
+
       ${dashboardUrl ? `
         <a href="${escapeHtml(dashboardUrl)}" style="display:inline-block;padding:12px 22px;background:${COLORS.greenDark};color:#fff;text-decoration:none;border-radius:6px;font-weight:600;font-size:14px;margin-top:8px;">
           Ver en el panel →
@@ -253,6 +273,7 @@ export function adminOrderNotificationEmail({ order, extracts, settings, dashboa
     ``,
     ...list.flatMap((ex) => extractAdminLinesText(ex)),
     ``,
+    acceptance ? `ACEPTACIÓN DE LA EMISORA (${acceptance.at}, aviso ${acceptance.version}): «${acceptance.text}»` : null,
     dashboardUrl ? `Panel: ${dashboardUrl}` : "",
   ].filter(Boolean).join("\n");
 
@@ -285,6 +306,8 @@ export function paymentConfirmedEmail({ order, extracts, settings }) {
         ${n === 1 ? "Tu aviso queda agendado en firme" : `Tus ${n} avisos quedan agendados en firme`} para las fechas indicadas.
       </p>
 
+      ${avisoEmisoraHtml()}
+
       <h2 style="font-family:Georgia,serif;font-size:17px;color:${COLORS.greenDark};margin:0 0 10px;font-weight:500;">${n === 1 ? "Tu aviso" : "Tus avisos"}</h2>
       ${list.map((ex) => extractSummaryCardHtml(ex)).join("")}
 
@@ -309,6 +332,8 @@ export function paymentConfirmedEmail({ order, extracts, settings }) {
     `Pago recibido — Orden ${order.order_number}`,
     ``,
     `Hola ${firstName(order.client_name)}, recibimos tu transferencia de ${amount}.`,
+    ``,
+    ...avisoEmisoraText(),
     ``,
     n === 1 ? "Tu aviso queda agendado en firme:" : `Tus ${n} avisos quedan agendados en firme:`,
     ...list.map((ex) => extractSummaryLineText(ex)),
@@ -375,6 +400,35 @@ export function orderCancelledEmail({ order, settings }) {
   ].filter(Boolean).join("\n");
 
   return { subject, html, text };
+}
+
+/* ─── aviso de emisora ──────────────────────────────────────────────────── */
+
+// Sin `acceptance` solo informa: las órdenes anteriores al aviso también pasan
+// por el correo de pago recibido y no se les puede atribuir una aceptación.
+function avisoEmisoraHtml({ acceptance, conCobertura = false } = {}) {
+  const p = `color:${COLORS.ink};font-size:13.5px;line-height:1.55;margin:0 0 8px;`;
+  return `
+    <table cellpadding="0" cellspacing="0" border="0" style="width:100%;background:${COLORS.paper};border:2px solid ${COLORS.greenDark};border-radius:8px;margin-bottom:22px;">
+      <tr><td style="padding:16px 20px 10px;">
+        <p style="font-family:Georgia,serif;font-size:17px;color:${COLORS.greenDark};margin:0 0 8px;font-weight:600;line-height:1.3;">${escapeHtml(AVISO_TITULO)}</p>
+        <p style="${p}">${escapeHtml(AVISO_SITUACION)} <a href="${COMUNICADO_URL}" style="color:${COLORS.greenDark};">Leer el comunicado</a></p>
+        <p style="${p}">${escapeHtml(AVISO_DIFUSION)}</p>
+        ${conCobertura ? `<p style="${p}">${escapeHtml(AVISO_COBERTURA)}</p>` : ""}
+        ${acceptance ? `<p style="${p}color:${COLORS.inkSoft};">Lo que aceptaste el ${escapeHtml(acceptance.at)}: «${escapeHtml(acceptance.text)}»</p>` : ""}
+      </td></tr>
+    </table>
+  `;
+}
+
+function avisoEmisoraText({ acceptance, conCobertura = false } = {}) {
+  return [
+    AVISO_TITULO.toUpperCase(),
+    `${AVISO_SITUACION} Comunicado: ${COMUNICADO_URL}`,
+    AVISO_DIFUSION,
+    conCobertura ? AVISO_COBERTURA : null,
+    acceptance ? `Lo que aceptaste el ${acceptance.at}: «${acceptance.text}»` : null,
+  ].filter(Boolean);
 }
 
 /* ─── helpers de extractos ──────────────────────────────────────────────── */
@@ -481,21 +535,21 @@ function wrap(bodyRows, { settings, footerNote }) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Radio La Frontera — Extractos</title>
+    <title>Extractos legales — ${EMISORA}</title>
   </head>
   <body style="margin:0;padding:0;background:${COLORS.cream};font-family:Helvetica,Arial,sans-serif;color:${COLORS.ink};">
     <table cellpadding="0" cellspacing="0" border="0" width="100%" style="background:${COLORS.cream};padding:32px 16px;">
       <tr><td align="center">
         <table cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background:${COLORS.paper};border:1px solid ${COLORS.border};border-radius:12px;overflow:hidden;">
           <tr><td style="background:${COLORS.greenDark};color:${COLORS.cream};padding:20px 32px;font-family:Georgia,serif;font-size:18px;font-weight:500;letter-spacing:-0.01em;">
-            Radio La Frontera AM 1110 — Extractos legales
+            ${EMISORA} — Extractos legales
           </td></tr>
           <tr><td style="height:24px;"></td></tr>
           ${bodyRows}
           <tr><td style="height:24px;"></td></tr>
           <tr><td style="background:${COLORS.cream};padding:18px 32px;font-size:11px;color:${COLORS.inkSoft};line-height:1.6;border-top:1px solid ${COLORS.border};">
             ${footerNote ? `<div style="margin-bottom:8px;">${escapeHtml(footerNote)}</div>` : ""}
-            ${legalName ? escapeHtml(legalName) : "Radio La Frontera AM 1110"}${legalRut ? ` · ${escapeHtml(legalRut)}` : ""}<br/>
+            ${legalName ? escapeHtml(legalName) : EMISORA}${legalRut ? ` · ${escapeHtml(legalRut)}` : ""}<br/>
             ${address ? escapeHtml(address) : "Temuco, Región de La Araucanía"}
           </td></tr>
         </table>

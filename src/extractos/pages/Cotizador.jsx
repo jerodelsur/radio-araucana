@@ -900,7 +900,7 @@ function ExtractCard({
           label="Fecha de difusión"
           required
           htmlFor={`publicationSlot-${index}`}
-          hint="La radio difunde los días 1 o 15 de cada mes. Si caen domingo o festivo, pasa al día hábil siguiente."
+          hint="La radio difunde los días 1 o 15 de cada mes, una vez, entre las 8:00 y las 20:00. Si caen domingo o festivo, pasa al día hábil siguiente."
         >
           <Select
             id={`publicationSlot-${index}`}

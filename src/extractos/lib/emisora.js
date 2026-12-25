@@ -12,17 +12,15 @@ export const EMISORA = "Radio Araucana 95.9 FM";
 export const EMISORA_ANTERIOR = "Radio La Frontera 1110 AM";
 export const COMUNICADO_PATH = "/comunicado-radio-la-frontera";
 export const COMUNICADO_URL = `https://radioaraucana.cl${COMUNICADO_PATH}`;
-export const AVISO_VERSION = "2026-12-25";
+export const AVISO_VERSION = "2026-12-25.2";
 
 export const AVISO_TITULO = `Tu extracto se difunde por ${EMISORA}`;
 
 export const AVISO_SITUACION =
-  `${EMISORA_ANTERIOR} no está transmitiendo y no tiene fecha definida de regreso. ` +
-  "En diciembre de 2026 constatamos un robo y graves daños en su planta transmisora.";
+  `Mientras ${EMISORA_ANTERIOR} no esté transmitiendo, los extractos se difunden por ${EMISORA}, de la misma empresa. ` +
+  "En diciembre de 2026 constatamos un robo y graves daños en la planta transmisora de La Frontera.";
 
-export const AVISO_DIFUSION =
-  `Todos los extractos que se contratan aquí se emiten por ${EMISORA}, que pertenece a la misma empresa. ` +
-  "El certificado de difusión indicará esa emisora.";
+export const AVISO_DIFUSION = `El certificado de difusión indicará ${EMISORA} como emisora.`;
 
 export const AVISO_COBERTURA =
   "La zona de servicio de una radio FM es distinta de la de una AM. Antes de pagar, revisa que " +

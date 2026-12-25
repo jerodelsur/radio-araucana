@@ -109,7 +109,6 @@ export default function AdminConfiguracion() {
         <ContactSection settings={settings} />
         <BankSection settings={settings} />
         <CoverageSection settings={settings} />
-        <BroadcastTimesSection settings={settings} />
         <NotificationsSection settings={settings} />
         <SignersPlaceholderSection />
       </div>
@@ -373,33 +372,6 @@ function CoverageSection({ settings }) {
       <Field label="Cobertura" htmlFor="radio_coverage_default" hint="Ej. Provincia de Cautín, IX Región de La Araucanía">
         <Input id="radio_coverage_default" value={draft.radio_coverage_default} onChange={(e) => setField("radio_coverage_default", e.target.value)} />
       </Field>
-    </Section>
-  );
-}
-
-/* ─── Horarios de difusión ────────────────────────────────────────────────── */
-function BroadcastTimesSection({ settings }) {
-  const initialList = settings.default_broadcast_times ?? ["08:00"];
-  const initial = { t1: initialList[0] || "" };
-  const { draft, setField, dirty, savedAt, markSaved, revert } = useDraft(initial);
-
-  return (
-    <Section
-      title="Horario típico de difusión"
-      description="Una emisión por extracto, entre las 8:00 y las 20:00 (resolución DGA N° 3.183 de 2026). Se usa al marcar como difundido un extracto que no tiene horario A/B asignado."
-      dirty={dirty}
-      savedAt={savedAt}
-      onRevert={revert}
-      onSave={() => {
-        updateSettings({ default_broadcast_times: [draft.t1] });
-        markSaved();
-      }}
-    >
-      <div style={{ maxWidth: 220 }}>
-        <Field label="Hora de emisión" htmlFor="t1">
-          <Input id="t1" type="time" min="08:00" max="20:00" value={draft.t1} onChange={(e) => setField("t1", e.target.value)} />
-        </Field>
-      </div>
     </Section>
   );
 }

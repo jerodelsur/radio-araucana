@@ -14,7 +14,7 @@ import {
   formatLongDate,
   formatTimestamp,
 } from "../../lib/order-helpers.js";
-import { TIME_BLOCKS, blockLabel } from "../../lib/time-blocks.js";
+import { TIME_BLOCKS, blockLabel, isValidBroadcastTime, BROADCAST_FROM, BROADCAST_TO, BROADCAST_WINDOW } from "../../lib/time-blocks.js";
 
 export default function OrderDetail() {
   const { orderNumber } = useParams();
@@ -156,7 +156,7 @@ export default function OrderDetail() {
       setActionMsg({ type: "error", text: error.message });
       return;
     }
-    setActionMsg({ type: "ok", text: `Horario actualizado a ${timeBlock}${timeBlockPosition}.` });
+    setActionMsg({ type: "ok", text: `Grupo actualizado a ${timeBlock}${timeBlockPosition}.` });
     await reload();
   }
 
@@ -270,7 +270,6 @@ export default function OrderDetail() {
               busy={busy}
               order={order}
               userId={user?.id}
-              settings={settings}
               patchExtract={patchExtract}
               reassignExtractBlock={reassignExtractBlock}
             />
@@ -318,7 +317,7 @@ function Section({ title, children }) {
   );
 }
 
-function ExtractsSection({ extracts, busy, order, userId, settings, patchExtract, reassignExtractBlock }) {
+function ExtractsSection({ extracts, busy, order, userId, patchExtract, reassignExtractBlock }) {
   if (!extracts || extracts.length === 0) {
     return (
       <Card>
@@ -345,7 +344,6 @@ function ExtractsSection({ extracts, busy, order, userId, settings, patchExtract
             order={order}
             busy={busy}
             userId={userId}
-            settings={settings}
             patchExtract={patchExtract}
             reassignExtractBlock={reassignExtractBlock}
           />
@@ -355,19 +353,18 @@ function ExtractsSection({ extracts, busy, order, userId, settings, patchExtract
   );
 }
 
-function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract, reassignExtractBlock }) {
-  // Una sola emisión por extracto (res. DGA exenta N° 3.183 de 2026). La hora
-  // sale del bloque asignado; si no tiene bloque, de la configuración.
-  const broadcastTime =
-    TIME_BLOCKS[ex.time_block]?.hours[0] ||
-    (Array.isArray(settings?.default_broadcast_times) && settings.default_broadcast_times[0]) ||
-    "08:00";
+function ExtractItem({ extract: ex, order, busy, userId, patchExtract, reassignExtractBlock }) {
+  // Una sola emisión por extracto, entre las 8:00 y las 20:00 (res. DGA exenta
+  // N° 3.183 de 2026). La operadora anota la hora real: va en el certificado.
+  const [broadcastTime, setBroadcastTime] = useState("");
+  const timeOk = isValidBroadcastTime(broadcastTime);
   const [confirming, setConfirming] = useState(false);
 
   const orderPaid = order.status === "paid" || order.status === "broadcast_complete";
   const canMarkBroadcast = ex.status === "scheduled" && orderPaid;
 
   function markBroadcast() {
+    if (!timeOk) return;
     patchExtract(
       ex.id,
       {
@@ -431,7 +428,7 @@ function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract,
         <span>{ex.comuna}, {ex.provincia}, {ex.region}</span>
         <span style={{ color: T.inkSoft }}>Difusión</span>
         <span>{formatLongDate(ex.resolved_publication_date)}</span>
-        <span style={{ color: T.inkSoft }}>Horario</span>
+        <span style={{ color: T.inkSoft }}>Grupo interno</span>
         <span>
           {ex.time_block ? (
             <>
@@ -453,6 +450,8 @@ function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract,
           <>
             <span style={{ color: T.inkSoft }}>Marcado difundido</span>
             <span>{formatTimestamp(ex.broadcast_marked_at)}</span>
+            <span style={{ color: T.inkSoft }}>Hora de difusión</span>
+            <span>{ex.broadcast_time_1 ? String(ex.broadcast_time_1).slice(0, 5) : "Sin registrar"}</span>
           </>
         )}
       </div>
@@ -478,14 +477,32 @@ function ExtractItem({ extract: ex, order, busy, userId, settings, patchExtract,
       {confirming ? (
         <div style={{ background: T.cream, border: `1px solid ${T.border}`, borderRadius: 8, padding: 12 }}>
           <p style={{ fontSize: 13, marginBottom: 4 }}>
-            Confirmas que el extracto #{ex.extract_index} se transmitió hoy, una vez, a las{" "}
-            <strong>{broadcastTime}</strong>.
+            ¿A qué hora salió al aire el extracto #{ex.extract_index}?
           </p>
+          <div style={{ maxWidth: 220 }}>
+            <Field
+              label="Hora real de difusión"
+              required
+              htmlFor={`broadcast-time-${ex.id}`}
+              hint="Esta hora va en el certificado."
+              error={broadcastTime && !timeOk ? `Debe ser ${BROADCAST_WINDOW}.` : undefined}
+            >
+              <Input
+                id={`broadcast-time-${ex.id}`}
+                type="time"
+                min={BROADCAST_FROM}
+                max={BROADCAST_TO}
+                value={broadcastTime}
+                invalid={!!broadcastTime && !timeOk}
+                onChange={(e) => setBroadcastTime(e.target.value)}
+              />
+            </Field>
+          </div>
           <p style={{ fontSize: 11.5, color: T.inkSoft, marginBottom: 10 }}>
             Esta acción no envía email al cliente — Bertha envía después el certificado y la factura.
           </p>
           <div style={{ display: "flex", gap: 8 }}>
-            <Button type="button" variant="primary" size="sm" disabled={busy} onClick={markBroadcast}>
+            <Button type="button" variant="primary" size="sm" disabled={busy || !timeOk} onClick={markBroadcast}>
               Sí, marcar difundido
             </Button>
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => setConfirming(false)}>
@@ -537,7 +554,7 @@ function BlockReassign({ extract: ex, busy, onReassign }) {
     <div style={{ marginTop: 6, display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
       <Select value={block} onChange={(e) => setBlock(e.target.value)} style={{ width: 90, fontSize: 12 }}>
         {Object.keys(TIME_BLOCKS).map((b) => (
-          <option key={b} value={b}>Horario {b}</option>
+          <option key={b} value={b}>Grupo {b}</option>
         ))}
       </Select>
       <Select value={position} onChange={(e) => setPosition(Number(e.target.value))} style={{ width: 80, fontSize: 12 }}>

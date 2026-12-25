@@ -15,6 +15,8 @@ import {
   COMUNICADO_URL,
 } from "../../../src/extractos/lib/emisora.js";
 
+import { BROADCAST_WINDOW } from "../../../src/extractos/lib/time-blocks.js";
+
 const COLORS = {
   greenDark: "#0d2410",
   greenSoft: "#4ea552",
@@ -143,7 +145,7 @@ export function clientOrderEmail({ order, extracts, settings, acceptance }) {
       <ol style="color:${COLORS.inkSoft};font-size:14px;line-height:1.7;margin:0 0 18px;padding-left:20px;">
         <li>Transfieres el monto y nos avisas por email a <a href="mailto:${escapeHtml(adminEmail)}" style="color:${COLORS.greenDark};">${escapeHtml(adminEmail)}</a> (opcional, también lo detectamos al revisar el banco).</li>
         <li>Te confirmamos por email que recibimos el pago, normalmente en menos de 24 horas hábiles.</li>
-        <li>Cada extracto se emite una vez en la fecha indicada, entre las 8:00 y las 20:00.</li>
+        <li>Cada extracto se emite una vez en la fecha indicada, ${BROADCAST_WINDOW}. La hora exacta va en el certificado.</li>
         <li>Al día hábil siguiente de cada difusión recibes <strong>un certificado individual</strong> por extracto, con firma y timbre.</li>
         <li>La factura electrónica del bundle te llega cuando se confirma el pago.</li>
       </ol>
@@ -185,7 +187,7 @@ export function clientOrderEmail({ order, extracts, settings, acceptance }) {
     `QUÉ PASA DESPUÉS`,
     `1. Transfieres y nos avisas (opcional) a ${adminEmail}.`,
     `2. Confirmamos pago por email en <24h hábiles.`,
-    `3. Cada extracto se emite una vez en su fecha.`,
+    `3. Cada extracto se emite una vez en su fecha, ${BROADCAST_WINDOW}.`,
     `4. Al día siguiente recibes un certificado por extracto.`,
     `5. Una sola factura electrónica por todo el bundle.`,
     ``,
@@ -313,7 +315,7 @@ export function paymentConfirmedEmail({ order, extracts, settings }) {
 
       <h2 style="font-family:Georgia,serif;font-size:17px;color:${COLORS.greenDark};margin:18px 0 10px;font-weight:500;">Qué viene después</h2>
       <ol style="color:${COLORS.inkSoft};font-size:14px;line-height:1.7;margin:0 0 18px;padding-left:20px;">
-        <li>Cada extracto se transmite una vez en la fecha indicada, en el horario establecido.</li>
+        <li>Cada extracto se transmite una vez en la fecha indicada, ${BROADCAST_WINDOW}. La hora exacta va en el certificado.</li>
         <li>Al día hábil siguiente de cada difusión recibes <strong>el certificado individual</strong> de ese extracto, con firma y timbre.</li>
         <li>La factura electrónica única del bundle te llega junto al primer certificado.</li>
       </ol>
@@ -339,7 +341,7 @@ export function paymentConfirmedEmail({ order, extracts, settings }) {
     ...list.map((ex) => extractSummaryLineText(ex)),
     ``,
     `QUÉ VIENE DESPUÉS`,
-    `1. Cada extracto se transmite una vez en su fecha.`,
+    `1. Cada extracto se transmite una vez en su fecha, ${BROADCAST_WINDOW}.`,
     `2. Al día siguiente de cada difusión recibes el certificado individual.`,
     `3. La factura electrónica única va con el primer certificado.`,
     ``,
@@ -434,9 +436,6 @@ function avisoEmisoraText({ acceptance, conCobertura = false } = {}) {
 /* ─── helpers de extractos ──────────────────────────────────────────────── */
 
 function extractSummaryCardHtml(ex) {
-  const blockLine = ex.time_block
-    ? `Horario: <strong>${escapeHtml(ex.time_block)} — ${blockHoursLabel(ex.time_block)}</strong><br/>`
-    : "";
   return `
     <table cellpadding="0" cellspacing="0" border="0" style="width:100%;background:${COLORS.cream};border:1px solid ${COLORS.border};border-radius:8px;margin-bottom:10px;">
       <tr><td style="padding:14px 18px;">
@@ -446,8 +445,7 @@ function extractSummaryCardHtml(ex) {
         <div style="font-size:13.5px;color:${COLORS.ink};line-height:1.6;">
           <strong>${escapeHtml(humanProcedureType(ex.procedure_type))}</strong><br/>
           ${escapeHtml(ex.comuna || "—")}, ${escapeHtml(ex.region || "—")}<br/>
-          Difusión: <strong>${fmtDate(ex.resolved_publication_date)}</strong><br/>
-          ${blockLine}
+          Difusión: <strong>${fmtDate(ex.resolved_publication_date)}</strong>, ${BROADCAST_WINDOW}<br/>
           ${ex.line_count || 0} ${ex.line_count === 1 ? "línea" : "líneas"} · ${fmtCLP(ex.amount_clp)}
         </div>
       </td></tr>
@@ -456,14 +454,7 @@ function extractSummaryCardHtml(ex) {
 }
 
 function extractSummaryLineText(ex) {
-  const blockTxt = ex.time_block ? ` — Horario ${ex.time_block} (${blockHoursLabel(ex.time_block)})` : "";
-  return `· #${ex.extract_index} — ${humanProcedureType(ex.procedure_type)} — ${ex.comuna}, ${ex.region} — ${fmtDate(ex.resolved_publication_date)}${blockTxt} — ${ex.line_count} líneas · ${fmtCLP(ex.amount_clp)}`;
-}
-
-function blockHoursLabel(block) {
-  if (block === "A") return "08:00";
-  if (block === "B") return "09:00";
-  return "";
+  return `· #${ex.extract_index} — ${humanProcedureType(ex.procedure_type)} — ${ex.comuna}, ${ex.region} — ${fmtDate(ex.resolved_publication_date)}, ${BROADCAST_WINDOW} — ${ex.line_count} líneas · ${fmtCLP(ex.amount_clp)}`;
 }
 
 function extractAdminCardHtml(ex) {

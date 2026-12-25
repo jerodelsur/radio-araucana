@@ -1,40 +1,34 @@
-// Horarios de difusión (Bertha, 2026-05-15).
+// Grupos de difusión y franja horaria.
 //
-// Cada día de difusión (1 o 15 del mes) tiene 2 bloques horarios. Cada
-// extracto se difunde UNA sola vez, en la hora de su bloque: desde la ley
-// N° 21.770 y la resolución DGA (exenta) N° 3.183 de 2026 el art. 131 del
-// Código de Aguas pide un mensaje radial (antes eran tres), los días 1 o 15,
-// entre las 8:00 y las 20:00.
-// Internamente, dentro de la hora hay 24 slots de 2:30 min — el cliente solo
-// necesita saber "A o B"; la hora exacta va en el certificado.
+// Cada extracto se difunde UNA sola vez, los días 1 o 15 (o hábil siguiente),
+// entre las 8:00 y las 20:00 (ley N° 21.770 y resolución DGA exenta N° 3.183
+// de 2026). La hora la decide la radio según su programación: no se le promete
+// al cliente y se anota la real al marcar el extracto como difundido.
+//
+// A y B son solo grupos internos para repartir los extractos del día (24 cada
+// uno, asignados por la base de datos). No implican una hora.
+
+export const BROADCAST_FROM = "08:00";
+export const BROADCAST_TO = "20:00";
+export const BROADCAST_WINDOW = "entre las 8:00 y las 20:00";
 
 export const TIME_BLOCKS = Object.freeze({
-  A: Object.freeze({ id: "A", hours: ["08:00"], capacity: 24 }),
-  B: Object.freeze({ id: "B", hours: ["09:00"], capacity: 24 }),
+  A: Object.freeze({ id: "A", capacity: 24 }),
+  B: Object.freeze({ id: "B", capacity: 24 }),
 });
 
 export const BLOCK_CAPACITY = 24;
 export const DAILY_CAPACITY = 48;
 
-/**
- * Devuelve un texto humano para mostrar al cliente / poner en el certificado.
- * Ej: "Horario A — 08:00"
- * @param {"A"|"B"|null|undefined} blockId
- */
-export function blockLabel(blockId) {
-  if (!blockId) return "Sin asignar";
-  const b = TIME_BLOCKS[blockId];
-  if (!b) return blockId;
-  return `Horario ${b.id} — ${b.hours.join(", ")}`;
+/** ¿"HH:MM" dentro de la franja permitida? */
+export function isValidBroadcastTime(time) {
+  return /^\d{2}:\d{2}$/.test(time || "") && time >= BROADCAST_FROM && time <= BROADCAST_TO;
 }
 
 /**
- * Texto corto para tablas/badges.
+ * Texto del grupo para el panel. Ej: "Grupo A"
  * @param {"A"|"B"|null|undefined} blockId
  */
-export function blockShort(blockId) {
-  if (!blockId) return "—";
-  const b = TIME_BLOCKS[blockId];
-  if (!b) return blockId;
-  return `${b.id} (${b.hours.map((h) => h.slice(0, 2)).join("/")})`;
+export function blockLabel(blockId) {
+  return blockId ? `Grupo ${blockId}` : "Sin asignar";
 }

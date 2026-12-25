@@ -422,8 +422,8 @@ function ExtractosCTA() {
             Cotiza online tu aviso radial para trámites de la DGA (derechos de
             aprovechamiento de aguas), DIA al SEIA y otras publicaciones administrativas.
             Pagas, agendamos la fecha y al día hábil siguiente recibes el certificado
-            de difusión por email. Radio La Frontera 1110 AM no está transmitiendo,
-            por eso los extractos se emiten por Radio Araucana 95.9 FM.
+            de difusión por email. Mientras Radio La Frontera 1110 AM no esté
+            transmitiendo, los extractos se difunden por Radio Araucana 95.9 FM.
           </p>
           <a
             href="/frontera/extractos"

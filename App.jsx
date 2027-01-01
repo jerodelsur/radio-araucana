@@ -374,9 +374,21 @@ const GlobalStyles = () => (
     .prog-row { display: grid; grid-template-columns: 120px 1fr auto; gap: 18px; align-items: center; padding: 18px 16px; border-top: 1px solid var(--line); border-radius: 0; transition: background 160ms var(--ease); }
     .prog-row:last-child { border-bottom: 1px solid var(--line); }
     .prog-row.active { background: linear-gradient(90deg, rgba(82,184,112,.16), rgba(82,184,112,.02)); border-radius: 12px; border-color: transparent; }
-    @media (max-width: 560px) { .prog-row { grid-template-columns: 1fr; gap: 6px; } }
-    /* El retrato del conductor, en círculo; sin foto, sus iniciales. */
+    @media (max-width: 560px) { .prog-row { grid-template-columns: 1fr; gap: 10px; padding: 16px 4px; } .prog-row.active { padding: 16px 12px; } .prog-row > :last-child:not(:nth-child(2)) { justify-self: start !important; } }
+    /* El retrato del conductor; sin foto, sus iniciales. */
     .prog-foto { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid var(--line-strong); background: #1c3324; }
+    .prog-row { padding-top: 12px; padding-bottom: 12px; }
+    .prog-row .prog-foto { width: clamp(92px, 9vw, 112px); height: clamp(92px, 9vw, 112px); border-width: 1px; border-radius: 14px; }
+    .prog-row.active .prog-foto { box-shadow: 0 0 0 2px var(--lime); }
+    /* En grande, al lado de la parrilla: quien está al aire o quien sigue. */
+    .prog-destacado { display: none; }
+    @media (min-width: 1024px) { .prog-destacado { position: relative; display: block; width: 100%; margin-top: 12px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line-strong); background: #1c3324; } }
+    .prog-destacado img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+    .prog-destacado figcaption { padding: 14px 18px 16px; background: #16241b; }
+    /* «Ahora suena» del inicio, con la cara del conductor. */
+    .aire { display: flex; align-items: center; gap: 16px; padding: 14px 18px 14px 14px; border-radius: 16px; background: rgba(246,243,238,.05); border: 1px solid var(--line); max-width: 520px; }
+    .aire-foto { flex: 0 0 auto; width: clamp(92px, 9vw, 112px); aspect-ratio: 1; border-radius: 12px; object-fit: cover; background: #1c3324; }
+    .aire-sigue { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
     .prog-foto-iniciales { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; letter-spacing: .04em; color: var(--cream-70); }
     .prog-row.active .prog-foto { border-color: var(--lime); }
     .prog-entrevista { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-top: 4px; padding: 0; border: 0; background: transparent; color: var(--green); font-family: var(--font); font-weight: 700; font-size: 13px; cursor: pointer; transition: color 150ms var(--ease); }
@@ -1177,17 +1189,21 @@ function Hero({ playing, toggle, latest, portada }) {
               </a>
             </div>
 
-            <div className="fiu-3" style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", borderRadius: 14, background: "rgba(246,243,238,.05)", border: "1px solid var(--line)", maxWidth: 520 }}>
-              <Waveform color={currentProg ? "#52B870" : "#5d665e"} />
-              <div style={{ minWidth: 0 }}>
-                <p className="meta" style={{ color: "var(--green)", marginBottom: 2 }}>{currentProg ? "Ahora al aire" : "Ahora suena"}</p>
-                <p style={K({ fontWeight: 700, fontSize: 17, color: "var(--cream)", lineHeight: 1.25 })}>{currentProg ? currentProg.name : "Selección musical de Radio Araucana"}</p>
+            <div className="fiu-3 aire">
+              {/* Al aire, la cara es de quien conduce; con música, de quien
+                  sigue, y por eso el texto nombra a esa persona. */}
+              {fotoDe(currentProg || sigue?.prog)
+                ? <img className="aire-foto" src={fotoDe(currentProg || sigue?.prog)} alt={conductorDe(currentProg || sigue?.prog)} width="720" height="720" decoding="async" />
+                : <Waveform color={currentProg ? "#52B870" : "#5d665e"} />}
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="meta" style={{ color: "var(--green)", marginBottom: 2, display: "flex", alignItems: "center", gap: 8 }}>{currentProg ? "Ahora al aire" : "Ahora suena"}{currentProg && <Waveform height={14} />}</div>
+                <p style={K({ fontWeight: 700, fontSize: currentProg ? 20 : 16, color: "var(--cream)", lineHeight: 1.25 })}>{currentProg ? currentProg.name : "Selección musical de Radio Araucana"}</p>
                 {currentProg && (
-                  <p style={K({ fontWeight: 400, fontSize: 14, color: "var(--cream-70)", marginTop: 2, fontVariantNumeric: "tabular-nums" })}>{currentProg.host} · {currentProg.start} – {currentProg.end}</p>
+                  <p style={K({ fontWeight: 400, fontSize: 14, color: "var(--cream-70)", marginTop: 2, fontVariantNumeric: "tabular-nums" })}>{conductorDe(currentProg)} · {currentProg.start} – {currentProg.end}</p>
                 )}
                 {sigue && (
-                  <p style={K({ fontWeight: 400, fontSize: 14, color: "var(--cream-70)", marginTop: 2, fontVariantNumeric: "tabular-nums" })}>
-                    <span style={{ fontWeight: 700, color: "var(--cream)" }}>Sigue:</span> {sigue.prog.name}, {sigue.cuando ? `${sigue.cuando} a las` : "a las"} {sigue.prog.start}
+                  <p className="aire-sigue" style={K({ fontWeight: 400, fontSize: 14, lineHeight: 1.4, color: "var(--cream-70)", fontVariantNumeric: "tabular-nums" })}>
+                    <span style={{ fontWeight: 700, color: "var(--cream)" }}>Sigue:</span> {sigue.prog.name}{!currentProg && conductorDe(sigue.prog) ? ` con ${conductorDe(sigue.prog)}` : ""}, {sigue.cuando ? `${sigue.cuando} a las` : "a las"} {sigue.prog.start}
                   </p>
                 )}
               </div>
@@ -2314,12 +2330,12 @@ const sinTildes = (s) => String(s || "").toLowerCase().normalize("NFD").replace(
 // busca por el nombre del conductor, así la cara nunca queda junto a otro
 // nombre si el programa cambia de manos.
 const FOTOS_CONDUCTORES = {
-  "alejandro contreras": "/programas/alejandro-contreras.jpg",
-  "miguel angel contreras": "/programas/miguel-angel-contreras.jpg",
-  "mariela gonzalez": "/programas/mariela-gonzalez.jpg",
-  "cristian inostroza": "/programas/cristian-inostroza.jpg",
-  "luis vega": "/programas/luis-vega.jpg",
-  "rolando gomez": "/programas/rolando-gomez.jpg",
+  "alejandro contreras": "/programas/alejandro-contreras-estudio.jpg",
+  "miguel angel contreras": "/programas/miguel-angel-contreras-estudio.jpg",
+  "mariela gonzalez": "/programas/mariela-gonzalez-estudio.jpg",
+  "cristian inostroza": "/programas/cristian-inostroza-estudio.jpg",
+  "luis vega": "/programas/luis-vega-estudio.jpg",
+  "rolando gomez": "/programas/rolando-gomez-estudio.jpg",
 };
 function fotoDe(p) {
   const propia = typeof p?.photo === "string" ? p.photo.trim() : "";
@@ -2379,6 +2395,7 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
   // Con al menos un retrato, todas las filas reservan el círculo (las que no
   // tienen foto muestran iniciales) para que los nombres queden alineados.
   const conFotos = PROGRAMS.some((p) => fotoDe(p));
+  const destacado = activeIdx >= 0 ? PROGRAMS[activeIdx] : sigue?.prog;
 
   return (
     <section id="programacion" aria-labelledby="prog-title" style={{ background: "var(--ink-2)", padding: "clamp(64px, 9vw, 120px) 0" }}>
@@ -2392,6 +2409,16 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
               {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} fill="#fff" aria-hidden="true" />}
               {playing ? "Al aire · pausar" : "Escuchar en vivo"}
             </button>
+            {destacado && fotoDe(destacado) && (
+              <figure className="prog-destacado">
+                <img src={fotoDe(destacado)} alt={conductorDe(destacado)} width="720" height="720" loading="lazy" decoding="async" />
+                <figcaption>
+                  <span className="meta" style={{ color: "var(--lime)" }}>{activeIdx >= 0 ? "Ahora al aire" : `Sigue ${sigue.cuando ? `${sigue.cuando} ` : ""}a las ${destacado.start}`}</span>
+                  <span style={K({ display: "block", fontWeight: 800, fontSize: 24, lineHeight: 1.15, letterSpacing: "-0.02em", color: "var(--cream)", marginTop: 4 })}>{conductorDe(destacado)}</span>
+                  <span style={K({ display: "block", fontSize: 15, color: "var(--cream-70)", marginTop: 2 })}>{destacado.name}</span>
+                </figcaption>
+              </figure>
+            )}
           </div>
 
           <ol className="lg:col-span-8" style={{ listStyle: "none" }} aria-label="Parrilla de hoy">
@@ -2404,7 +2431,7 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
                   <span style={K({ fontWeight: 700, fontSize: 15, color: active ? "var(--lime)" : "var(--cream-70)", fontVariantNumeric: "tabular-nums", letterSpacing: ".02em" })}>{p.start} – {p.end}</span>
                   <span style={{ minWidth: 0, display: "flex", alignItems: "center", gap: 14 }}>
                     {conFotos && (fotoDe(p)
-                      ? <img className="prog-foto" src={fotoDe(p)} alt="" width="240" height="240" loading="lazy" decoding="async" />
+                      ? <img className="prog-foto" src={fotoDe(p)} alt="" width="720" height="720" loading="lazy" decoding="async" />
                       : <span className="prog-foto prog-foto-iniciales" aria-hidden="true">{inicialesDe(conductorDe(p))}</span>)}
                     <span style={{ minWidth: 0 }}>
                       <span style={K({ display: "block", fontWeight: 800, fontSize: "clamp(18px, 2vw, 24px)", letterSpacing: "-0.015em", lineHeight: 1.15, color: "var(--cream)" })}>{p.name}</span>

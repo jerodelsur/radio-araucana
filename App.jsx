@@ -2395,6 +2395,8 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
   // Con al menos un retrato, todas las filas reservan el círculo (las que no
   // tienen foto muestran iniciales) para que los nombres queden alineados.
   const conFotos = PROGRAMS.some((p) => fotoDe(p));
+  // Sale de los «Días al aire» de /admin, así el texto no queda desactualizado.
+  const delSabado = PROGRAMS.filter((p) => diasDe(p).includes(6)).map((p) => p.name);
   const destacado = activeIdx >= 0 ? PROGRAMS[activeIdx] : sigue?.prog;
 
   return (
@@ -2404,7 +2406,7 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
           <div className="lg:col-span-4" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
             <span className="kicker">Programación</span>
             <h2 id="prog-title" className="h2">Lo que suena hoy en el 95.9.</h2>
-            <p className="lede">De lunes a viernes, hora de Chile. Sintoniza en Temuco y La Araucanía o escucha en vivo desde cualquier lugar.</p>
+            <p className="lede">De lunes a viernes, hora de Chile.{delSabado.length > 0 && ` Los sábados, ${delSabado.length > 1 ? `${delSabado.slice(0, -1).join(", ")} y ${delSabado[delSabado.length - 1]}` : delSabado[0]}.`} Sintoniza en Temuco y La Araucanía o escucha en vivo desde cualquier lugar.</p>
             <button className="btn btn-red" onClick={toggle} aria-pressed={playing}>
               {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} fill="#fff" aria-hidden="true" />}
               {playing ? "Al aire · pausar" : "Escuchar en vivo"}

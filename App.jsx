@@ -265,6 +265,17 @@ const GlobalStyles = () => (
     .club-fila .thumb img { width: 100%; height: 100%; object-fit: cover; }
     .club-fila-titulo { font-weight: 700; font-size: 15px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     @media (max-width: 480px) { .club-fila { grid-template-columns: 38px 96px 1fr; gap: 10px; padding: 10px 4px; } .club-dorsal { font-size: 24px; } }
+    /* Cinco filas al lado de la destacada (calzan con su alto) y el resto abajo,
+       a todo el ancho. Plegado se ven tres líneas; en celular, sólo las cinco. */
+    .club-resto { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
+    .club-resto > li > .club-fila { height: 100%; border-bottom: 0; }
+    .club-resto .club-fila-titulo { -webkit-line-clamp: 3; }
+    .club-mas { display: flex; justify-content: center; margin-top: 20px; }
+    @media (min-width: 640px) { .club-resto { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; margin-top: 24px; } }
+    @media (min-width: 1180px) { .club-resto { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 32px; margin-top: 32px; } .club-mas.cabe { display: none; } }
+    @media (max-width: 639px) { .club-resto.plegado { display: none; } }
+    @media (min-width: 640px) and (max-width: 1179px) { .club-resto.plegado > li:nth-child(n+7) { display: none; } .club-mas.cabe-tablet { display: none; } }
+    @media (min-width: 1180px) { .club-resto.plegado > li:nth-child(n+10) { display: none; } }
     .club-aire { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; margin-top: clamp(32px, 5vw, 56px); padding: 18px 22px; border: 1px solid rgba(246,243,238,.2); border-radius: 16px; background: rgba(8,24,13,.45); }
 
     .fondo { position: relative; overflow: hidden; padding: clamp(56px, 8vw, 104px) 0; border-top: 1px solid rgba(246,243,238,.14); border-bottom: 1px solid rgba(246,243,238,.14); background: linear-gradient(180deg, #0D1B3E 0%, #16295A 62%, #1B2F66 100%); }
@@ -1912,6 +1923,23 @@ function ClubCancha({ capitulos, portada, onPlay, playing, toggle }) {
   const libres = capitulos.filter((c) => c.id !== portada.arribaId);
   const grande = libres.find((c) => c.peso) || libres[0] || capitulos[0];
   const numGrande = total - capitulos.indexOf(grande);
+  // La destacada no se repite en la lista; el dorsal sigue siendo el suyo.
+  const lista = capitulos.filter((c) => c !== grande);
+  const alLado = lista.slice(0, 5);
+  const resto = lista.slice(5);
+  const [abierto, setAbierto] = useState(false);
+  const fila = (c) => {
+    const num = total - capitulos.indexOf(c);
+    return (
+      <li key={c.id}>
+        <button className="club-fila" onClick={() => onPlay(c, false)} title={cleanTitle(c.title)} aria-label={`Capítulo ${num}: ${cleanTitle(c.title)}`}>
+          <span className="club-dorsal" aria-hidden="true">{dos(num)}</span>
+          <span className="thumb"><img src={c.thumb} alt="" width="480" height="270" loading="lazy" decoding="async" /></span>
+          <span className="club-fila-titulo">{cleanTitle(c.title)}</span>
+        </button>
+      </li>
+    );
+  };
   const programa = (Array.isArray(programs) ? programs : []).find((p) => /albiverde/i.test(p?.name || ""));
   // En la parrilla el conductor viene como «Mariela González · Lun, Mié, Vie».
   const conduce = conductorDe(programa);
@@ -1958,18 +1986,23 @@ function ClubCancha({ capitulos, portada, onPlay, playing, toggle }) {
           <div className="lg:col-span-5">
             <p className="meta" style={{ padding: "0 10px 12px", color: "rgba(246,243,238,.7)" }}>La formación · {total} {total === 1 ? "conversación" : "conversaciones"}</p>
             <ol style={{ listStyle: "none" }} aria-label="Conversaciones con Deportes Temuco">
-              {capitulos.map((c, i) => (
-                <li key={c.id}>
-                  <button className="club-fila" onClick={() => onPlay(c, false)} aria-label={`Capítulo ${total - i}: ${cleanTitle(c.title)}`}>
-                    <span className="club-dorsal" aria-hidden="true">{dos(total - i)}</span>
-                    <span className="thumb"><img src={c.thumb} alt="" width="480" height="270" loading="lazy" decoding="async" /></span>
-                    <span className="club-fila-titulo">{cleanTitle(c.title)}</span>
-                  </button>
-                </li>
-              ))}
+              {alLado.map(fila)}
             </ol>
           </div>
         </div>
+
+        {resto.length > 0 && (
+          <>
+            <ol id="club-resto" className={`club-resto${abierto ? "" : " plegado"}`} aria-label="Más conversaciones con Deportes Temuco">
+              {resto.map(fila)}
+            </ol>
+            <div className={`club-mas${resto.length <= 9 ? " cabe" : ""}${resto.length <= 6 ? " cabe-tablet" : ""}`}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setAbierto((v) => !v)} aria-expanded={abierto} aria-controls="club-resto">
+                {abierto ? "Ver menos" : `Ver las ${total} conversaciones`}
+              </button>
+            </div>
+          </>
+        )}
 
         {programa && (
           <div className="club-aire">

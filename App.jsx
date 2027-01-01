@@ -144,6 +144,8 @@ const GlobalStyles = () => (
     .site-header { position: sticky; top: 0; z-index: 1000; background: rgba(25,25,25,.78); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid var(--line); }
 
     .nav-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 14px; color: var(--cream-70); text-decoration: none; transition: color 150ms var(--ease), background 150ms var(--ease); }
+    /* Con ocho enlaces, en notebook chico van más juntos para que quepan. */
+    @media (max-width: 1179px) { .nav-link { padding: 0 7px; font-size: 13px; white-space: nowrap; } }
     .nav-link:hover { color: var(--cream); background: rgba(246,243,238,.06); }
     .nav-link[aria-current="true"] { color: var(--cream); }
     .live-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 0 12px; border-radius: 999px; background: var(--red); color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; border: none; cursor: pointer; transition: background 150ms var(--ease), transform 150ms var(--ease); }
@@ -1076,6 +1078,7 @@ const LivePlaceholder = ({ videoId, label, title }) => {
 const NAV_LINKS = [
   { label: "En vivo",       href: "#inicio" },
   { label: "Podcast",       href: "#podcast" },
+  { label: "Deportes Temuco", href: "#albiverde" },
   { label: "Reels",         href: "#reels" },
   { label: "Programación",  href: "#programacion" },
   { label: "Noticias",      href: "#noticias" },
@@ -1085,12 +1088,15 @@ const NAV_LINKS = [
 
 function Header({ playing, toggle }) {
   const [open, setOpen] = useState(false);
-  const { settings, news } = useSiteContent();
+  const { settings, news, videos } = useSiteContent();
   const showNews = newsVisible(settings, news);
   const hayCuadritos = useCuadritos().length > 0;
+  // La sección del club existe sólo con capítulos de su serie (ClubSection).
+  const hayClub = Array.isArray(videos) && videos.some((v) => v?.kind !== "short" && toVideoItem(v, false)?.serie === SERIE_CLUB);
   // «Noticias» lleva a los carruseles «En cuadritos»; si no hay, a la sección
   // vieja de noticias cuando está encendida, y si tampoco, no aparece.
   const links = NAV_LINKS
+    .filter((l) => l.href !== "#albiverde" || hayClub)
     .map((l) => (l.href !== "#noticias" ? l : hayCuadritos ? { ...l, href: "#cuadritos" } : showNews ? l : null))
     .filter(Boolean);
 
@@ -2395,6 +2401,8 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
   // Con al menos un retrato, todas las filas reservan el círculo (las que no
   // tienen foto muestran iniciales) para que los nombres queden alineados.
   const conFotos = PROGRAMS.some((p) => fotoDe(p));
+  // Sale de los «Días al aire» de /admin, así el texto no queda desactualizado.
+  const delSabado = PROGRAMS.filter((p) => diasDe(p).includes(6)).map((p) => p.name);
   const destacado = activeIdx >= 0 ? PROGRAMS[activeIdx] : sigue?.prog;
 
   return (
@@ -2404,7 +2412,7 @@ function ProgramSchedule({ playing, toggle, data, onPlay }) {
           <div className="lg:col-span-4" style={{ display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start" }}>
             <span className="kicker">Programación</span>
             <h2 id="prog-title" className="h2">Lo que suena hoy en el 95.9.</h2>
-            <p className="lede">De lunes a viernes, hora de Chile. Sintoniza en Temuco y La Araucanía o escucha en vivo desde cualquier lugar.</p>
+            <p className="lede">De lunes a viernes, hora de Chile.{delSabado.length > 0 && ` Los sábados, ${delSabado.length > 1 ? `${delSabado.slice(0, -1).join(", ")} y ${delSabado[delSabado.length - 1]}` : delSabado[0]}.`} Sintoniza en Temuco y La Araucanía o escucha en vivo desde cualquier lugar.</p>
             <button className="btn btn-red" onClick={toggle} aria-pressed={playing}>
               {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} fill="#fff" aria-hidden="true" />}
               {playing ? "Al aire · pausar" : "Escuchar en vivo"}
